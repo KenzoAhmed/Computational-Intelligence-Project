@@ -1,4 +1,11 @@
-"""The CNN used for every optimizer experiment (Fashion-MNIST, 10 classes)."""
+"""The CNN used for every optimizer experiment (Fashion-MNIST, 10 classes).
+
+SiLU VERSION (branch SiLU_Version): identical to the ReLU version on main,
+except that every ReLU is replaced by SiLU(x) = x * sigmoid(x).
+ReLU outputs 0 (and passes back 0 gradient) for every negative input;
+SiLU is smooth and still passes a (small) gradient back for negative inputs.
+(For very negative inputs, below about -5, SiLU's gradient is also close to 0.)
+"""
 
 import torch
 import torch.nn as nn
@@ -13,9 +20,9 @@ class FashionCNN(nn.Module):
         # Shape: 1x28x28 -> 32x14x14
         self.block1 = nn.Sequential(
             nn.Conv2d(in_channels=1, out_channels=32, kernel_size=3, padding=1),
-            nn.ReLU(),
+            nn.SiLU(),
             nn.Conv2d(in_channels=32, out_channels=32, kernel_size=3, padding=1),
-            nn.ReLU(),
+            nn.SiLU(),
             nn.MaxPool2d(kernel_size=2),
         )
 
@@ -23,9 +30,9 @@ class FashionCNN(nn.Module):
         # Shape: 32x14x14 -> 64x7x7
         self.block2 = nn.Sequential(
             nn.Conv2d(in_channels=32, out_channels=64, kernel_size=3, padding=1),
-            nn.ReLU(),
+            nn.SiLU(),
             nn.Conv2d(in_channels=64, out_channels=64, kernel_size=3, padding=1),
-            nn.ReLU(),
+            nn.SiLU(),
             nn.MaxPool2d(kernel_size=2),
         )
 
@@ -33,7 +40,7 @@ class FashionCNN(nn.Module):
         self.classifier = nn.Sequential(
             nn.Flatten(),                 # 64*7*7 = 3136 numbers per image
             nn.Linear(64 * 7 * 7, 128),
-            nn.ReLU(),
+            nn.SiLU(),
             nn.Dropout(p=0.3),            # randomly zeroes 30% of features (training only)
             nn.Linear(128, 10),           # raw scores ("logits"), NO softmax here:
                                           # nn.CrossEntropyLoss applies softmax itself
@@ -42,8 +49,12 @@ class FashionCNN(nn.Module):
         self.init_weights()
 
     def init_weights(self):
-        # He (Kaiming) initialization: designed for ReLU, keeps the signal
-        # from shrinking or exploding as it passes through the layers.
+        # He (Kaiming) initialization: keeps the signal from shrinking or
+        # exploding as it passes through the layers. PyTorch has no "silu"
+        # setting, so we keep the "relu" one (common practice for SiLU CNNs).
+        # The weights have the same shapes as in the ReLU version, so
+        # train.py loads the SAME saved starting weights (init_weights/) for
+        # both versions: only the activation function differs.
         for layer in self.modules():
             if isinstance(layer, (nn.Conv2d, nn.Linear)):
                 nn.init.kaiming_normal_(layer.weight, nonlinearity="relu")

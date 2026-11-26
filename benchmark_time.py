@@ -1,4 +1,4 @@
-"""E6: fair timing and memory cost of every optimizer.
+"""E6: fair timing and memory cost of every optimizer (SiLU VERSION of the network).
 
 Instead of timing runs that happened one after another (where the laptop GPU
 slowly heats up), this times ONE epoch per optimizer in turn, round-robin,

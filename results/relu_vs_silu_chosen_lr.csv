@@ -1,0 +1,8 @@
+optimizer,best_lr_relu,best_lr_silu
+sgd,0.1,0.2
+momentum,0.01,0.01
+nesterov,0.01,0.01
+adagrad,0.01,0.01
+rmsprop,0.001,0.001
+adam,0.001,0.001
+adamw,0.001,0.001

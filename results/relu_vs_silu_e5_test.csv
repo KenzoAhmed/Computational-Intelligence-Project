@@ -1,0 +1,5 @@
+optimizer,version,lr,best_epoch,best_val_acc,final_val_acc,test_acc
+momentum,relu,0.01,35.0,0.9268,0.9237,0.9198
+adam,relu,0.001,30.0,0.9272,0.9237,0.9231
+momentum,silu,0.01,50.0,0.9282,0.9273,0.9239
+adam,silu,0.001,36.0,0.9281,0.9232,0.9205

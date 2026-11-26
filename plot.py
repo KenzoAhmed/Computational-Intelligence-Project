@@ -7,6 +7,11 @@ Usage:
 The same file works for both versions: it imports train.py / run_experiments.py
 from its OWN folder, so v2/plot.py reads v2/results and writes v2/figures.
 Prints one table per experiment and saves results/e2_table.csv.
+
+SiLU VERSION: same figures as the ReLU version (whose figures are kept in
+figures_relu/). The "dead ReLU" figure becomes the "always-negative input"
+figure (units that WOULD be dead under ReLU; SiLU still passes a small gradient).
+The ReLU-vs-SiLU comparison is made by compare_activations.py.
 """
 
 import os
@@ -37,10 +42,15 @@ plt.rcParams.update({"axes.grid": True, "grid.alpha": 0.3, "lines.linewidth": 2,
 
 # ------------------------------------------------------------------ helpers
 def load(optimizer, lr, momentum=0.9, batch_size=128, epochs=20, seed=0, fine=False):
-    """Per-epoch results of one run (fine=True: the 10-per-epoch validation file)."""
+    """Per-epoch results of one run (fine=True: the 10-per-epoch validation file).
+    If the run diverged, the rows from the first NaN loss on are dropped, so a
+    diverged seed simply ends early and the seed average after that point is
+    the average of the surviving seeds."""
     name = make_run_name(optimizer, lr, momentum, batch_size, epochs, seed)
     suffix = "_fine" if fine else ""
-    return pd.read_csv(os.path.join(RESULTS_DIR, f"{name}{suffix}.csv"))
+    curve = pd.read_csv(os.path.join(RESULTS_DIR, f"{name}{suffix}.csv"))
+    nan_rows = curve.index[curve["val_loss"].isna()]
+    return curve.loc[:nan_rows[0] - 1] if len(nan_rows) else curve
 
 
 def load_seeds(optimizer, lr, fine=False, **settings):
@@ -76,30 +86,30 @@ def mean_std(values):
     return f"{values.mean():.4f} ± {values.std():.4f}"
 
 
-UNITS_PER_RELU = [32, 32, 64, 64, 128]   # conv1, conv2, conv3, conv4, fc (320 units)
+UNITS_PER_LAYER = [32, 32, 64, 64, 128]  # conv1, conv2, conv3, conv4, fc (320 units)
 
 
-def dead_percent_of_all_units(per_layer_text):
-    """'0.000 0.969 0.188 1.000 1.000' -> % of all 320 ReLU units that are dead."""
+def percent_of_all_units(per_layer_text):
+    """'0.000 0.969 0.188 1.000 1.000' (fraction per layer) -> % of all 320 units."""
     fractions = [float(x) for x in str(per_layer_text).split()]
-    dead = sum(f * n for f, n in zip(fractions, UNITS_PER_RELU))
-    return 100 * dead / sum(UNITS_PER_RELU)
+    count = sum(f * n for f, n in zip(fractions, UNITS_PER_LAYER))
+    return 100 * count / sum(UNITS_PER_LAYER)
 
 
-def print_dead_at_start():
-    """Dead units in the saved STARTING weights (the same for every optimizer
+def print_negative_at_start():
+    """Always-negative-input units in the saved STARTING weights (the same for every optimizer
     with that seed). Measured on the CPU so a running experiment isn't disturbed."""
     import torch
     import train
     train.DEVICE = "cpu"
     X_val = train.load_data()["val"][0]
-    print("\ndead ReLU fraction per layer at the START (conv1 conv2 conv3 conv4 fc):")
+    print("\nalways-negative-input fraction per layer at the START (conv1 conv2 conv3 conv4 fc):")
     for seed in SEEDS:
         model = train.FashionCNN()
         model.load_state_dict(torch.load(os.path.join(train.INIT_DIR, f"seed{seed}.pt")))
-        fractions = train.dead_relu_fractions(model, X_val)
+        fractions = train.negative_input_fractions(model, X_val)
         text = " ".join(f"{f:.3f}" for f in fractions)
-        print(f"  seed {seed}: {text}  = {dead_percent_of_all_units(text):.1f}% of all units")
+        print(f"  seed {seed}: {text}  = {percent_of_all_units(text):.1f}% of all units")
 
 
 def save(fig, filename):
@@ -139,7 +149,7 @@ def plot_e1(summary):
     ax.set_xscale("log")
     ax.set_xlabel("learning rate (log scale)")
     ax.set_ylabel("best validation accuracy")
-    ax.set_title("E1: sensitivity to learning rate (15 epochs)\n"
+    ax.set_title("E1 (SiLU): sensitivity to learning rate (15 epochs)\n"
                  "x = loss became NaN, □ = collapsed (stuck at chance, finite loss)")
     ax.legend(ncol=2, loc="center left")
     save(fig, "e1_lr_sensitivity.png")
@@ -159,23 +169,24 @@ def plot_e1(summary):
     axes[0, 0].set_ylabel("validation loss")
     axes[1, 0].set_ylabel("validation loss")
     axes.flat[-1].axis("off")
-    fig.suptitle("E1: validation loss for each learning rate (missing lines = diverged)")
+    fig.suptitle("E1 (SiLU): validation loss for each learning rate (missing lines = diverged)")
     save(fig, "e1_curves.png")
 
-    # Figure 3: dead ReLU units at the end of each E1 run
+    # Figure 3: always-negative-input units at the end of each E1 run
     fig, ax = plt.subplots(figsize=(8, 4.8))
     ok = e1[~e1["diverged"]].copy()
-    ok["dead_pct"] = ok["dead_relu_end_per_layer"].map(dead_percent_of_all_units)
+    ok["neg_pct"] = ok["neg_input_end_per_layer"].map(percent_of_all_units)
     for opt in OPTIMIZERS:
         rows = ok[ok["optimizer"] == opt]
-        ax.scatter(rows["dead_pct"], rows["final_val_acc"], s=70,
+        ax.scatter(rows["neg_pct"], rows["final_val_acc"], s=70,
                    color=COLORS[opt], label=opt, zorder=3)
-    ax.set_xlabel("dead ReLU units at the end of training (% of all 320 units)")
+    ax.set_xlabel("units whose input is negative for every image, end of training\n"
+                  "(% of all 320 units; under ReLU these would be dead)")
     ax.set_ylabel("final validation accuracy")
-    ax.set_title("E1: collapsed runs have many dead ReLU units\n"
-                 "(NaN runs left out: dead-unit count is meaningless there)")
+    ax.set_title("E1 (SiLU): always-negative-input units vs final accuracy\n"
+                 "(NaN runs left out: the count is meaningless there)")
     ax.legend(ncol=2)
-    save(fig, "e1_dead_relu.png")
+    save(fig, "e1_negative_input.png")
 
     table = e1.pivot(index="optimizer", columns="lr", values="best_val_acc")
     print("\nE1 best val acc (rows = optimizer, columns = lr):")
@@ -183,11 +194,11 @@ def plot_e1(summary):
     print("diverged (NaN):", ", ".join(e1[e1["diverged"]]["run"]) or "none")
     print("collapsed:", ", ".join(e1[collapsed]["run"]) or "none")
     print("chosen lr:", {opt: best_lr(opt) for opt in OPTIMIZERS})
-    print("\nE1 dead ReLU fraction per layer at the end (conv1 conv2 conv3 conv4 fc):")
-    for _, r in ok.sort_values("dead_pct", ascending=False).iterrows():
-        print(f"  {r['run']:38s} {r['dead_relu_end_per_layer']}  = {r['dead_pct']:5.1f}% "
+    print("\nE1 always-negative-input fraction per layer at the end (conv1 conv2 conv3 conv4 fc):")
+    for _, r in ok.sort_values("neg_pct", ascending=False).iterrows():
+        print(f"  {r['run']:38s} {r['neg_input_end_per_layer']}  = {r['neg_pct']:5.1f}% "
               f"of all units, final val acc {r['final_val_acc']:.4f}")
-    print_dead_at_start()
+    print_negative_at_start()
 
 
 # ---------------------------------------------------------------------- E2
@@ -198,15 +209,24 @@ def plot_e2():
     for opt in OPTIMIZERS:
         lr = best_lr(opt)
         curves = load_seeds(opt, lr)
+        n_diverged = summary_rows([make_run_name(opt, lr, 0.9, 128, 20, s)
+                                   for s in SEEDS])["diverged"].sum()
+        # a diverged seed stops after epoch 1, so later points come from the others
+        label = f"{opt} (lr={lr})" + (f", {n_diverged}/3 seeds diverged" if n_diverged else "")
         mean = None
         for ax, col in zip(axes, ["train_loss", "val_loss", "val_acc"]):
-            mean = plot_band(ax, curves, col, COLORS[opt], f"{opt} (lr={lr})",
+            mean = plot_band(ax, curves, col, COLORS[opt], label,
                              "--" if opt in DASHED else "-")
         plot_band(ax_early, load_seeds(opt, lr, fine=True), "val_acc", COLORS[opt],
-                  opt, "--" if opt in DASHED else "-")
+                  opt + (f" ({n_diverged}/3 seeds diverged)" if n_diverged else ""),
+                  "--" if opt in DASHED else "-")
 
         runs = summary_rows([make_run_name(opt, lr, 0.9, 128, 20, s) for s in SEEDS])
-        val_mins = [int(c.loc[c["val_loss"].idxmin(), "epoch"]) for c in curves]
+        # diverged seeds are left out of the per-curve numbers (and of the
+        # final losses, which are NaN for them); test_acc_mean still includes
+        # them (about 0.10 each), because that is what the protocol produced.
+        finished = [c for c in curves if c["epoch"].max() == 20]
+        val_mins = [int(c.loc[c["val_loss"].idxmin(), "epoch"]) for c in finished]
         acc = pd.concat([c.set_index("epoch")["val_acc"] for c in curves], axis=1).loc[1:]
         table.append({
             "optimizer": opt, "lr": lr,
@@ -214,14 +234,17 @@ def plot_e2():
             "best_val_acc_mean": runs["best_val_acc"].mean(),
             "final_train_loss": runs["final_train_loss"].mean(),
             "final_val_loss": runs["final_val_loss"].mean(),
-            "min_val_loss": pd.Series([c["val_loss"].min() for c in curves]).mean(),
+            "min_val_loss": pd.Series([c["val_loss"].min() for c in finished]).mean(),
             "min_val_loss_epochs": " ".join(map(str, val_mins)),
             "epochs_to_88_median": runs["epochs_to_88"].median(),
             "epochs_to_88_each": " ".join(f"{v:.2f}" for v in runs["epochs_to_88"]),
             "seed_spread_val_acc": (acc.max(axis=1) - acc.min(axis=1)).mean(),
-            "dead_relu_pct_end": runs["dead_relu_end_per_layer"]
-                                 .map(dead_percent_of_all_units).mean(),
-            "dead_fc_end": " ".join(s.split()[-1] for s in runs["dead_relu_end_per_layer"]),
+            "neg_input_pct_end": runs["neg_input_end_per_layer"]
+                                 .map(percent_of_all_units).mean(),
+            # a diverged (NaN) run has no value here: shown as "NaN"
+            "neg_input_fc_end": " ".join(s.split()[-1] if isinstance(s, str) else "NaN"
+                                         for s in runs["neg_input_end_per_layer"]),
+            "diverged_seeds": int(runs["diverged"].sum()),
         })
 
     for ax, ylabel in zip(axes, ["training loss", "validation loss", "validation accuracy"]):
@@ -231,8 +254,9 @@ def plot_e2():
     axes[1].set_ylim(0.15, 1.0)
     axes[2].set_ylim(0.80, 0.95)
     axes[0].legend()
-    fig.suptitle("E2: all optimizers at their best learning rate "
-                 "(line = mean of 3 seeds, band = min to max)")
+    fig.suptitle("E2 (SiLU): all optimizers at their best learning rate "
+                 "(line = mean of 3 seeds, band = min to max;\n"
+                 "after a seed diverges: mean of the surviving seeds)")
     save(fig, "e2_curves.png")
 
     ax_early.axhline(TARGET_ACC, color="gray", linestyle=":", linewidth=1.5)
@@ -240,7 +264,8 @@ def plot_e2():
     ax_early.set_ylim(0.6, 0.93)
     ax_early.set_xlabel("epoch (validation measured every ~0.1 epoch)")
     ax_early.set_ylabel("validation accuracy")
-    ax_early.set_title("E2: the first 4 epochs in detail (mean of 3 seeds; dotted = 88%)")
+    ax_early.set_title("E2 (SiLU): the first 4 epochs in detail (mean of 3 seeds,\n"
+                       "or of the surviving seeds after a divergence; dotted = 88%)")
     ax_early.legend(ncol=2)
     save(fig_early, "e2_early.png")
 
@@ -260,7 +285,9 @@ def plot_e3():
             if opt == "nesterov" and beta == 0.0:
                 continue                 # same as plain SGD (momentum beta=0)
             curves = load_seeds(opt, lr, momentum=beta)
-            label = f"{opt} β={beta}"
+            n_diverged = summary_rows([make_run_name(opt, lr, beta, 128, 20, s)
+                                       for s in SEEDS])["diverged"].sum()
+            label = f"{opt} β={beta}" + (f" ({n_diverged}/3 diverged)" if n_diverged else "")
             plot_band(axes[0], curves, "train_loss", color, label, style)
             plot_band(axes[1], curves, "val_acc", color, None, style)
             runs = summary_rows([make_run_name(opt, lr, beta, 128, 20, s) for s in SEEDS])
@@ -278,8 +305,9 @@ def plot_e3():
     for ax in axes:
         ax.set_xlabel("epoch")
     axes[0].legend(ncol=2)
-    fig.suptitle(f"E3: effect of momentum β (lr={lr}; solid = momentum, dashed = Nesterov; "
-                 "mean of 3 seeds, band = min to max)")
+    fig.suptitle(f"E3 (SiLU): effect of momentum β (lr={lr}; solid = momentum, dashed = Nesterov;\n"
+                 "mean of 3 seeds, band = min to max; after a seed diverges: "
+                 "mean of the surviving seeds)")
     save(fig, "e3_momentum.png")
 
 
@@ -307,7 +335,7 @@ def plot_e4():
     for ax in axes:
         ax.set_xlabel("epoch")
     axes[0].legend(ncol=2)
-    fig.suptitle("E4: effect of batch size (solid = momentum, dashed = Adam; "
+    fig.suptitle("E4 (SiLU): effect of batch size (solid = momentum, dashed = Adam; "
                  "mean of 3 seeds, band = min to max). Per-epoch cost: see E6")
     save(fig, "e4_batch.png")
 
@@ -337,7 +365,7 @@ def plot_e5():
     for ax in axes:
         ax.set_xlabel("epoch")
         ax.legend()
-    fig.suptitle("E5: 50 epochs, SGD+momentum vs Adam (mean of 3 seeds, band = min to max)")
+    fig.suptitle("E5 (SiLU): 50 epochs, SGD+momentum vs Adam (mean of 3 seeds, band = min to max)")
     save(fig, "e5_long.png")
 
 
@@ -379,7 +407,7 @@ def plot_e6():
         ax.set_title(f"batch size {bs}  (y-axis zoomed, does not start at 0)")
         if impls[0]:
             ax.legend(title="solid = torch, hatched = ours")
-    fig.suptitle("E6: time per epoch for each optimizer (RTX 5070 laptop GPU)")
+    fig.suptitle("E6 (SiLU): time per epoch for each optimizer (RTX 5070 laptop GPU)")
     save(fig, "e6_time.png")
 
 

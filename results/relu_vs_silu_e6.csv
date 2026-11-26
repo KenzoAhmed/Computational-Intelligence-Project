@@ -1,0 +1,5 @@
+optimizer,batch_size,relu,silu,silu_extra_pct
+adam,32,2.048,2.08,1.59
+adam,128,1.424,1.46,2.484
+sgd,32,1.832,1.867,1.934
+sgd,128,1.387,1.417,2.162
