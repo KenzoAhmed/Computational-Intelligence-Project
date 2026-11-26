@@ -1,0 +1,251 @@
+"""Train FashionCNN on Fashion-MNIST with ONE optimizer and save the results.
+
+Example:
+    python train.py --optimizer momentum --lr 0.01 --epochs 20 --seed 0
+
+Writes:
+    results/<run name>.csv   one row per epoch (losses, accuracies, time)
+    results/summary.csv      one row per run (settings + final numbers)
+
+The test set is only evaluated when --test is given (for the final runs),
+so it can never influence which settings we pick.
+"""
+
+import argparse
+import csv
+import math
+import os
+import random
+import statistics
+import time
+
+import numpy as np
+import torch
+import torch.nn as nn
+from torchvision import datasets
+
+from model import FashionCNN
+
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+OPTIMIZERS = ["sgd", "momentum", "nesterov", "adagrad", "rmsprop", "adam", "adamw"]
+
+# All paths are relative to this file, so running from another folder
+# still finds the same data, starting weights and results.
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(ROOT, "data")
+INIT_DIR = os.path.join(ROOT, "init_weights")
+RESULTS_DIR = os.path.join(ROOT, "results")
+
+
+# ---------------------------------------------------------------- settings
+def parse_args():
+    p = argparse.ArgumentParser()
+    p.add_argument("--optimizer", required=True, choices=OPTIMIZERS)
+    p.add_argument("--lr", type=float, required=True, help="learning rate")
+    p.add_argument("--momentum", type=float, default=0.9,
+                   help="beta, only used by 'momentum' and 'nesterov'")
+    p.add_argument("--batch-size", type=int, default=128)
+    p.add_argument("--epochs", type=int, default=20)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--test", action="store_true",
+                   help="also evaluate on the test set (final runs only)")
+    return p.parse_args()
+
+
+def set_seed(seed):
+    # Fix every source of randomness so a run can be repeated exactly.
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)                     # CPU and GPU
+    torch.backends.cudnn.deterministic = True   # same GPU conv algorithm every time
+    torch.backends.cudnn.benchmark = False
+
+
+# -------------------------------------------------------------------- data
+def load_data():
+    """Return {"train": (X, y), "val": (X, y), "test": (X, y)}, all on the GPU."""
+    train_full = datasets.FashionMNIST(DATA_DIR, train=True, download=True)
+    test = datasets.FashionMNIST(DATA_DIR, train=False, download=True)
+
+    # uint8 pixels 0..255 of shape (N, 28, 28) -> floats 0..1 of shape (N, 1, 28, 28)
+    X = train_full.data.float().unsqueeze(1) / 255.0
+    y = train_full.targets
+    X_test = test.data.float().unsqueeze(1) / 255.0
+    y_test = test.targets
+
+    # Split the 60k training images into 50k train / 10k validation.
+    # The split always uses seed 0, so EVERY run sees exactly the same sets.
+    perm = torch.randperm(len(X), generator=torch.Generator().manual_seed(0))
+    train_idx, val_idx = perm[:50000], perm[50000:]
+    X_train, y_train = X[train_idx], y[train_idx]
+    X_val, y_val = X[val_idx], y[val_idx]
+
+    # Normalize to mean 0, std 1 using statistics of the TRAINING set only
+    # (using val/test statistics would leak information about them).
+    mean, std = X_train.mean(), X_train.std()
+    data = {
+        "train": ((X_train - mean) / std, y_train),
+        "val": ((X_val - mean) / std, y_val),
+        "test": ((X_test - mean) / std, y_test),
+    }
+    # The whole dataset is ~220 MB, so it fits on the GPU at once. This is
+    # faster than a DataLoader and keeps the timing about the optimizer.
+    return {name: (X.to(DEVICE), y.to(DEVICE)) for name, (X, y) in data.items()}
+
+
+# ------------------------------------------------------- model + optimizer
+def get_initial_model(seed):
+    """Every optimizer with the same seed starts from the SAME saved weights."""
+    path = os.path.join(INIT_DIR, f"seed{seed}.pt")
+    model = FashionCNN()
+    if os.path.exists(path):
+        model.load_state_dict(torch.load(path))
+    else:
+        os.makedirs(INIT_DIR, exist_ok=True)
+        torch.save(model.state_dict(), path)
+        print(f"saved new starting weights to {path}")
+    return model.to(DEVICE)
+
+
+def get_optimizer(name, params, lr, momentum):
+    # Step 1: PyTorch's built-in optimizers. Step 2 adds our own versions
+    # from optimizers.py. Every hyperparameter is written out (these are
+    # PyTorch's defaults) so nothing is hidden and Step 2 can match them.
+    if name == "sgd":
+        return torch.optim.SGD(params, lr=lr)
+    if name == "momentum":
+        return torch.optim.SGD(params, lr=lr, momentum=momentum)
+    if name == "nesterov":
+        return torch.optim.SGD(params, lr=lr, momentum=momentum, nesterov=True)
+    if name == "adagrad":
+        return torch.optim.Adagrad(params, lr=lr, eps=1e-10)
+    if name == "rmsprop":
+        return torch.optim.RMSprop(params, lr=lr, alpha=0.99, eps=1e-8)
+    if name == "adam":
+        return torch.optim.Adam(params, lr=lr, betas=(0.9, 0.999), eps=1e-8)
+    if name == "adamw":
+        return torch.optim.AdamW(params, lr=lr, betas=(0.9, 0.999), eps=1e-8,
+                                 weight_decay=0.01)
+
+
+# ------------------------------------------------------- training + testing
+def train_one_epoch(model, optimizer, X, y, batch_size, generator):
+    model.train()                        # dropout ON
+    loss_fn = nn.CrossEntropyLoss()      # softmax + log-loss in one step
+    order = torch.randperm(len(X), generator=generator).to(DEVICE)  # shuffle
+
+    for start in range(0, len(X), batch_size):
+        idx = order[start:start + batch_size]
+        logits = model(X[idx])           # 1. forward pass
+        loss = loss_fn(logits, y[idx])   # 2. how wrong are we?
+        optimizer.zero_grad()            # 3. clear old gradients
+        loss.backward()                  # 4. compute new gradients
+        optimizer.step()                 # 5. update the weights
+
+
+@torch.no_grad()                         # no gradients needed: faster, less memory
+def evaluate(model, X, y, batch_size=1000):
+    """Average loss and accuracy over the WHOLE set, with dropout OFF."""
+    model.eval()                         # dropout OFF
+    total_loss, correct = 0.0, 0
+    for start in range(0, len(X), batch_size):
+        logits = model(X[start:start + batch_size])
+        labels = y[start:start + batch_size]
+        total_loss += nn.functional.cross_entropy(logits, labels, reduction="sum").item()
+        correct += (logits.argmax(dim=1) == labels).sum().item()
+    return total_loss / len(X), correct / len(X)
+
+
+def sync():
+    # GPU work runs asynchronously; wait for it to finish before reading the clock.
+    if DEVICE == "cuda":
+        torch.cuda.synchronize()
+
+
+def save_summary(summary):
+    """Add this run to results/summary.csv, replacing an older row of the same run."""
+    path = os.path.join(RESULTS_DIR, "summary.csv")
+    rows = []
+    if os.path.exists(path):
+        with open(path, newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["run"] != summary["run"]]
+    rows.append(summary)
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=summary.keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+# -------------------------------------------------------------------- main
+def main():
+    args = parse_args()
+    set_seed(args.seed)
+    data = load_data()
+    model = get_initial_model(args.seed)
+    optimizer = get_optimizer(args.optimizer, model.parameters(), args.lr, args.momentum)
+    shuffle_gen = torch.Generator().manual_seed(args.seed)
+
+    # Only momentum/nesterov use beta, so only they get it in their name.
+    uses_momentum = args.optimizer in ("momentum", "nesterov")
+    m_part = f"_m{args.momentum}" if uses_momentum else ""
+    run_name = (f"{args.optimizer}_lr{args.lr}{m_part}"
+                f"_bs{args.batch_size}_ep{args.epochs}_s{args.seed}")
+    print(f"run: {run_name}   device: {DEVICE}")
+
+    rows = []
+    diverged = False
+    # Epoch 0 = before any training, so every curve starts from the same point.
+    for epoch in range(args.epochs + 1):
+        epoch_time = 0.0
+        if epoch > 0:
+            sync()
+            t0 = time.perf_counter()
+            train_one_epoch(model, optimizer, *data["train"], args.batch_size, shuffle_gen)
+            sync()
+            epoch_time = time.perf_counter() - t0
+
+        train_loss, train_acc = evaluate(model, *data["train"])
+        val_loss, val_acc = evaluate(model, *data["val"])
+        rows.append({"epoch": epoch, "train_loss": train_loss, "train_acc": train_acc,
+                     "val_loss": val_loss, "val_acc": val_acc, "epoch_time": epoch_time})
+        print(f"epoch {epoch:3d} | train loss {train_loss:.4f} acc {train_acc:.4f} | "
+              f"val loss {val_loss:.4f} acc {val_acc:.4f} | {epoch_time:.2f}s")
+
+        if not math.isfinite(train_loss):   # loss became NaN/inf: lr too large
+            print("loss diverged, stopping early")
+            diverged = True
+            break
+
+    # Per-epoch results for this run
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    with open(os.path.join(RESULTS_DIR, f"{run_name}.csv"), "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+    # Test set: only with --test, at the very end, never for choosing settings.
+    test_loss, test_acc = "", ""
+    if args.test:
+        test_loss, test_acc = evaluate(model, *data["test"])
+        print(f"test loss {test_loss:.4f} acc {test_acc:.4f}")
+
+    # Epoch 1 includes GPU warm-up, so time per epoch = median of epochs 2+.
+    times = [r["epoch_time"] for r in rows[1:]]
+    epoch_time = statistics.median(times[1:] if len(times) > 1 else times)
+    best = max(rows, key=lambda r: r["val_acc"])
+    last = rows[-1]
+
+    save_summary({
+        "run": run_name, "optimizer": args.optimizer, "lr": args.lr,
+        "momentum": args.momentum if uses_momentum else "",
+        "batch_size": args.batch_size, "epochs": args.epochs, "seed": args.seed,
+        "diverged": diverged,
+        "best_val_acc": best["val_acc"], "best_epoch": best["epoch"],
+        "final_train_loss": last["train_loss"], "final_val_loss": last["val_loss"],
+        "final_val_acc": last["val_acc"], "epoch_time": epoch_time,
+        "test_loss": test_loss, "test_acc": test_acc,
+    })
+
+
+if __name__ == "__main__":
+    main()

@@ -8,11 +8,11 @@
 |---|---|---|
 | Dataset | **Fashion-MNIST** (70k 28×28 grayscale clothing images, 10 classes) | Small, downloads automatically through torchvision, and harder than MNIST, so the optimizers actually look different |
 | Split | 50k train / 10k validation / 10k test | Validation is used for curves and tuning; test is used once at the end |
-| Network | Small CNN: conv(32) → pool → conv(64) → pool → FC(128) → FC(10) | About 400k parameters, trains in seconds per epoch, easy to draw and explain |
+| Network | VGG-style CNN: [conv3×3(32)→ReLU]×2 → pool → [conv3×3(64)→ReLU]×2 → pool → FC(128)→ReLU→Dropout(0.3) → FC(10) logits. He init, no BatchNorm | ~468k parameters, trains in seconds per epoch. ReLU avoids vanishing gradients; softmax lives inside the cross-entropy loss; no BatchNorm so optimizer differences stay visible |
 | Loss | Cross-entropy | Standard for multi-class classification |
 | Optimizers | SGD, Momentum, Nesterov, Adagrad, RMSProp, Adam, AdamW | All 6 required ones plus 1 "other adaptive" method |
 | Implementation | **Written from scratch** in `optimizers.py` (about 10 lines each), checked against `torch.optim` | Makes the "explain the math" part easy; if it gets hard, falling back to `torch.optim` is allowed |
-| Fairness | Fixed seed + **one saved `init_weights.pt`** that every run loads | Every optimizer starts from exactly the same point |
+| Fairness | Fixed seed + **saved starting weights `init_weights/seed{N}.pt`** that every run with that seed loads (seeds 0, 1, 2) | Every optimizer starts from exactly the same point |
 | Hardware | Your RTX 5070 laptop GPU | Each run takes about 1–3 min; the full set of experiments is roughly 2–4 hours of compute |
 
 ## Files we will build
@@ -38,7 +38,7 @@ Project/
 
 ### Step 1: Training pipeline (~3–4 h) ← the "shared script"
 - `model.py`, `train.py` with the command-line options `--optimizer --lr --momentum --batch-size --epochs --seed`.
-- Save `init_weights.pt` once; every run loads it.
+- Save `init_weights/seed{N}.pt` once per seed; every run loads it. Test set only with `--test` (final runs).
 - Test: SGD for 3 epochs, so the loss goes down and a CSV appears.
 
 ### Step 2: Optimizers (~3–4 h)

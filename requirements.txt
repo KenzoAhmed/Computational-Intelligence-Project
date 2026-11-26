@@ -1,0 +1,13 @@
+# Install everything with:  pip install -r requirements.txt
+#
+# PyTorch comes from the PyTorch index (CUDA 12.8 build), because the
+# RTX 5070 (Blackwell GPU) needs CUDA 12.8 or newer. The line below tells
+# pip to look there as well as on the normal PyPI index.
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+
+numpy==2.5.4
+matplotlib==3.11.2
+pandas==3.1.1
