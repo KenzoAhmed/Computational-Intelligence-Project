@@ -1,0 +1,14 @@
+bs= 128 sgd       1.393s ± 0.002  state 0.00 MB
+bs= 128 momentum  1.413s ± 0.004  state 1.78 MB
+bs= 128 nesterov  1.416s ± 0.001  state 1.78 MB
+bs= 128 adagrad   1.421s ± 0.004  state 1.78 MB
+bs= 128 rmsprop   1.416s ± 0.002  state 1.78 MB
+bs= 128 adam      1.432s ± 0.001  state 3.57 MB
+bs= 128 adamw     1.435s ± 0.001  state 3.57 MB
+bs=  32 sgd       1.791s ± 0.006  state 0.00 MB
+bs=  32 momentum  1.812s ± 0.020  state 1.78 MB
+bs=  32 nesterov  1.868s ± 0.011  state 1.78 MB
+bs=  32 adagrad   1.890s ± 0.004  state 1.78 MB
+bs=  32 rmsprop   1.892s ± 0.021  state 1.78 MB
+bs=  32 adam      1.935s ± 0.032  state 3.57 MB
+bs=  32 adamw     2.010s ± 0.076  state 3.57 MB

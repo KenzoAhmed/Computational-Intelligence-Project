@@ -1,6 +1,15 @@
 # CSE473 Milestone 1: Experiment Log
 
-*Written 26 Nov 2026. Covers everything run so far for Phase One (comparing gradient-descent optimizers).*
+*Written 26 Nov 2026. Covers the FIRST round of experiments for Phase One (comparing gradient-descent optimizers).*
+
+> **Update:** this is part 1. Afterwards the experiments were re-run with extra measurements, and a second version using hand-written optimizers was added. **The final results and the PyTorch vs from-scratch comparison are in [`v2/report/EXPERIMENT_LOG_V2.md`](../v2/report/EXPERIMENT_LOG_V2.md).** The numbers below were reproduced exactly in that re-run. The original files are kept in `results_before_extras/`.
+>
+> **Superseded statements in this file** (the part 2 log has the correct versions):
+> - "Too large an lr gives NaN for Momentum/Nesterov but collapse for adaptive methods": the failure *type* isn't reproducible (Momentum lr 0.1 collapsed instead of going to NaN in version 2).
+> - "SGD needs 3.7 epochs to reach 88%": with ~0.1-epoch measurement the median is 1.92 (adaptive methods ≈ 1.0).
+> - E5 "validation and test point in opposite directions" (one seed): with 3 seeds Adam is slightly ahead on test in both versions, within about one standard deviation, so they're still equivalent.
+> - "SGD's best lr is at the edge of the grid": 0.2, 0.5 and 1.0 all diverge, so 0.1 is just below its limit.
+> - The figures in `figures/` have been regenerated with the newer `plot.py` (seed bands, extra learning rates).
 
 ---
 

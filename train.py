@@ -4,8 +4,10 @@ Example:
     python train.py --optimizer momentum --lr 0.01 --epochs 20 --seed 0
 
 Writes:
-    results/<run name>.csv   one row per epoch (losses, accuracies, time)
-    results/summary.csv      one row per run (settings + final numbers)
+    results/<run name>.csv        one row per epoch (losses, accuracies, time)
+    results/<run name>_fine.csv   validation measured 10x per epoch (finer convergence speed)
+    results/summary.csv           one row per run (settings + final numbers,
+                                  incl. the fraction of "dead" ReLU units)
 
 The test set is only evaluated when --test is given (for the final runs),
 so it can never influence which settings we pick.
@@ -28,6 +30,7 @@ from model import FashionCNN
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 OPTIMIZERS = ["sgd", "momentum", "nesterov", "adagrad", "rmsprop", "adam", "adamw"]
+EVALS_PER_EPOCH = 10      # extra validation measurements inside each epoch
 
 # All paths are relative to this file, so running from another folder
 # still finds the same data, starting weights and results.
@@ -108,9 +111,10 @@ def get_initial_model(seed):
 
 
 def get_optimizer(name, params, lr, momentum):
-    # Step 1: PyTorch's built-in optimizers. Step 2 adds our own versions
-    # from optimizers.py. Every hyperparameter is written out (these are
-    # PyTorch's defaults) so nothing is hidden and Step 2 can match them.
+    # VERSION 1 uses ONLY PyTorch's built-in optimizers (torch.optim).
+    # (Our own from-scratch optimizers live separately in v2/optimizers.py.)
+    # Every hyperparameter is written out (these are PyTorch's defaults)
+    # so nothing is hidden and version 2 can match them exactly.
     if name == "sgd":
         return torch.optim.SGD(params, lr=lr)
     if name == "momentum":
@@ -129,18 +133,38 @@ def get_optimizer(name, params, lr, momentum):
 
 
 # ------------------------------------------------------- training + testing
-def train_one_epoch(model, optimizer, X, y, batch_size, generator):
-    model.train()                        # dropout ON
+def train_one_epoch(model, optimizer, data, batch_size, generator, epoch, fine_rows):
+    """One pass over the training set. Every 1/10 epoch it also measures
+    validation loss/accuracy and appends it to fine_rows.
+    Returns the seconds spent on those measurements (to remove from the timing)."""
+    X, y = data["train"]
     loss_fn = nn.CrossEntropyLoss()      # softmax + log-loss in one step
     order = torch.randperm(len(X), generator=generator).to(DEVICE)  # shuffle
+    steps = math.ceil(len(X) / batch_size)
+    eval_every = math.ceil(steps / EVALS_PER_EPOCH)
+    eval_seconds = 0.0
 
-    for start in range(0, len(X), batch_size):
-        idx = order[start:start + batch_size]
+    model.train()                        # dropout ON
+    for step in range(steps):
+        idx = order[step * batch_size:(step + 1) * batch_size]
         logits = model(X[idx])           # 1. forward pass
         loss = loss_fn(logits, y[idx])   # 2. how wrong are we?
         optimizer.zero_grad()            # 3. clear old gradients
         loss.backward()                  # 4. compute new gradients
         optimizer.step()                 # 5. update the weights
+
+        # extra validation point (not at the last step: the epoch-end check covers it).
+        # evaluate() uses no randomness, so this does NOT change the training itself.
+        if (step + 1) % eval_every == 0 and step + 1 < steps:
+            sync()
+            t0 = time.perf_counter()
+            val_loss, val_acc = evaluate(model, *data["val"])
+            fine_rows.append({"epoch": epoch - 1 + (step + 1) / steps,
+                              "val_loss": val_loss, "val_acc": val_acc})
+            model.train()                # evaluate() switched dropout off
+            sync()
+            eval_seconds += time.perf_counter() - t0
+    return eval_seconds
 
 
 @torch.no_grad()                         # no gradients needed: faster, less memory
@@ -154,6 +178,38 @@ def evaluate(model, X, y, batch_size=1000):
         total_loss += nn.functional.cross_entropy(logits, labels, reduction="sum").item()
         correct += (logits.argmax(dim=1) == labels).sum().item()
     return total_loss / len(X), correct / len(X)
+
+
+@torch.no_grad()
+def dead_relu_fractions(model, X, batch_size=1000):
+    """For each of the 5 ReLU layers: the fraction of units (conv channels or
+    FC neurons) that output 0 for EVERY image in X (the validation set).
+    A dead unit gets zero gradient through its own weights, so it cannot fix
+    itself; it can only come back if the layers BEFORE it change its input."""
+    model.eval()
+    relus = [m for m in model.modules() if isinstance(m, nn.ReLU)]
+    ever_active = [None] * len(relus)
+
+    def make_hook(i):
+        def hook(module, inputs, output):
+            dims = (0, 2, 3) if output.dim() == 4 else (0,)   # all images (+ positions)
+            active = (output > 0).sum(dim=dims) > 0
+            ever_active[i] = active if ever_active[i] is None else ever_active[i] | active
+        return hook
+
+    hooks = [r.register_forward_hook(make_hook(i)) for i, r in enumerate(relus)]
+    for start in range(0, len(X), batch_size):
+        model(X[start:start + batch_size])
+    for h in hooks:
+        h.remove()
+    return [1 - a.float().mean().item() for a in ever_active]
+
+
+def write_csv(path, rows):
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def sync():
@@ -197,7 +253,8 @@ def main():
                              args.batch_size, args.epochs, args.seed)
     print(f"run: {run_name}   device: {DEVICE}")
 
-    rows = []
+    dead_start = dead_relu_fractions(model, data["val"][0])
+    rows, fine_rows = [], []
     diverged = False
     # Epoch 0 = before any training, so every curve starts from the same point.
     for epoch in range(args.epochs + 1):
@@ -205,14 +262,16 @@ def main():
         if epoch > 0:
             sync()
             t0 = time.perf_counter()
-            train_one_epoch(model, optimizer, *data["train"], args.batch_size, shuffle_gen)
+            eval_seconds = train_one_epoch(model, optimizer, data, args.batch_size,
+                                           shuffle_gen, epoch, fine_rows)
             sync()
-            epoch_time = time.perf_counter() - t0
+            epoch_time = time.perf_counter() - t0 - eval_seconds   # training time only
 
         train_loss, train_acc = evaluate(model, *data["train"])
         val_loss, val_acc = evaluate(model, *data["val"])
         rows.append({"epoch": epoch, "train_loss": train_loss, "train_acc": train_acc,
                      "val_loss": val_loss, "val_acc": val_acc, "epoch_time": epoch_time})
+        fine_rows.append({"epoch": epoch, "val_loss": val_loss, "val_acc": val_acc})
         print(f"epoch {epoch:3d} | train loss {train_loss:.4f} acc {train_acc:.4f} | "
               f"val loss {val_loss:.4f} acc {val_acc:.4f} | {epoch_time:.2f}s")
 
@@ -221,12 +280,13 @@ def main():
             diverged = True
             break
 
-    # Per-epoch results for this run
+    dead_end = dead_relu_fractions(model, data["val"][0])
+    print("dead ReLU fraction per layer at the end:", [round(d, 3) for d in dead_end])
+
+    # Per-epoch and 10x-per-epoch results for this run
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    with open(os.path.join(RESULTS_DIR, f"{run_name}.csv"), "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
+    write_csv(os.path.join(RESULTS_DIR, f"{run_name}.csv"), rows)
+    write_csv(os.path.join(RESULTS_DIR, f"{run_name}_fine.csv"), fine_rows)
 
     # Test set: only with --test, at the very end, never for choosing settings.
     test_loss, test_acc = "", ""
@@ -239,6 +299,7 @@ def main():
     epoch_time = statistics.median(times[1:] if len(times) > 1 else times)
     best = max(rows, key=lambda r: r["val_acc"])
     last = rows[-1]
+    first_88 = next((r["epoch"] for r in fine_rows if r["val_acc"] >= 0.88), "")
 
     save_summary({
         "run": run_name, "optimizer": args.optimizer, "lr": args.lr,
@@ -248,6 +309,11 @@ def main():
         "best_val_acc": best["val_acc"], "best_epoch": best["epoch"],
         "final_train_loss": last["train_loss"], "final_val_loss": last["val_loss"],
         "final_val_acc": last["val_acc"], "epoch_time": epoch_time,
+        "epochs_to_88": first_88,                       # measured to 0.1 epoch
+        "dead_relu_start": sum(dead_start) / len(dead_start),
+        # after a NaN run every output fails "> 0", which would fake "100% dead"
+        "dead_relu_end": "" if diverged else sum(dead_end) / len(dead_end),
+        "dead_relu_end_per_layer": "" if diverged else " ".join(f"{d:.3f}" for d in dead_end),
         "test_loss": test_loss, "test_acc": test_acc,
     })
 

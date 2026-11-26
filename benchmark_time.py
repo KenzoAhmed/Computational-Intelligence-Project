@@ -33,6 +33,7 @@ def state_megabytes(optimizer):
 
 
 def main():
+    train.EVALS_PER_EPOCH = 1    # no extra validation inside the epoch: time training only
     data = train.load_data()
     rows = []
     for batch_size in [128, 32]:
@@ -46,7 +47,7 @@ def main():
                 generator = torch.Generator().manual_seed(0)
                 train.sync()
                 start = time.perf_counter()
-                train.train_one_epoch(model, optimizer, *data["train"], batch_size, generator)
+                train.train_one_epoch(model, optimizer, data, batch_size, generator, 1, [])
                 train.sync()
                 if round_number > 0:
                     times[name].append(time.perf_counter() - start)
