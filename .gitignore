@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Dataset (downloaded automatically by torchvision)
+data/
+
+# Model weights, except the shared starting weights every run must load
+*.pt
+!init_weights.pt
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+.claude/settings.local.json
