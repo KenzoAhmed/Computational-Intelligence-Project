@@ -11,7 +11,7 @@
 | Network | VGG-style CNN: [conv3×3(32)→ReLU]×2 → pool → [conv3×3(64)→ReLU]×2 → pool → FC(128)→ReLU→Dropout(0.3) → FC(10) logits. He init, no BatchNorm | ~468k parameters, trains in seconds per epoch. ReLU avoids vanishing gradients; softmax lives inside the cross-entropy loss; no BatchNorm so optimizer differences stay visible |
 | Loss | Cross-entropy | Standard for multi-class classification |
 | Optimizers | SGD, Momentum, Nesterov, Adagrad, RMSProp, Adam, AdamW | All 6 required ones plus 1 "other adaptive" method |
-| Implementation | **Written from scratch** in `optimizers.py` (about 10 lines each), checked against `torch.optim` | Makes the "explain the math" part easy; if it gets hard, falling back to `torch.optim` is allowed |
+| Implementation | **`torch.optim`** (allowed by the spec) for all experiments. Optional later: own versions in `optimizers.py`, checked against `torch.optim` | Gets results first; if own versions match `torch.optim`, no rerun is needed. The report must explain every update rule either way |
 | Fairness | Fixed seed + **saved starting weights `init_weights/seed{N}.pt`** that every run with that seed loads (seeds 0, 1, 2) | Every optimizer starts from exactly the same point |
 | Hardware | Your RTX 5070 laptop GPU | Each run takes about 1–3 min; the full set of experiments is roughly 2–4 hours of compute |
 
@@ -25,6 +25,7 @@ Project/
 ├── train.py            # data, training loop, logging → results/*.csv
 ├── run_experiments.py  # runs every experiment below in one go
 ├── plot.py             # results/*.csv → figures/*.png + a summary table
+├── benchmark_time.py  # E6: round-robin timing + optimizer memory → results/e6_timing.csv
 ├── results/            # one CSV per run (epoch, train_loss, val_loss, val_acc, time)
 ├── figures/
 └── report/
@@ -41,7 +42,7 @@ Project/
 - Save `init_weights/seed{N}.pt` once per seed; every run loads it. Test set only with `--test` (final runs).
 - Test: SGD for 3 epochs, so the loss goes down and a CSV appears.
 
-### Step 2: Optimizers (~3–4 h)
+### Step 2: Own optimizers (OPTIONAL, only if time allows before submission)
 - Write the 7 update rules in `optimizers.py`.
 - A small test checks that each one gives the same weights as its `torch.optim` version after a few steps. This is proof that your math is right, and a good thing to show the TA.
 
@@ -54,7 +55,7 @@ Project/
 | E3 | **Momentum**: SGD with β ∈ {0, 0.5, 0.9, 0.99}, plus Nesterov vs plain momentum | ~6 | How momentum helps |
 | E4 | **Batch size**: {32, 128, 512} for SGD+Momentum and Adam | 6 | Effect of batch size |
 | E5 | **Epochs**: best SGD+Momentum vs best Adam for 50 epochs | 2 | Overfitting and generalization (is Adam always better?) |
-| E6 | **Cost**: time per epoch for every optimizer, same machine | from E2 | Computational cost |
+| E6 | **Cost**: time per epoch for every optimizer, measured round-robin (`benchmark_time.py`), plus optimizer memory | benchmark | Computational cost |
 
 ### Step 4: Plots and table (~3 h)
 - Train and validation loss curves for each experiment, all optimizers on shared axes.

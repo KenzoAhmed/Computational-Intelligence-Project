@@ -1,0 +1,300 @@
+===== e1 =====
+skip (already done): sgd_lr0.1_bs128_ep15_s0
+skip (already done): sgd_lr0.01_bs128_ep15_s0
+skip (already done): sgd_lr0.001_bs128_ep15_s0
+skip (already done): sgd_lr0.0001_bs128_ep15_s0
+skip (already done): momentum_lr0.1_m0.9_bs128_ep15_s0
+skip (already done): momentum_lr0.01_m0.9_bs128_ep15_s0
+skip (already done): momentum_lr0.001_m0.9_bs128_ep15_s0
+skip (already done): momentum_lr0.0001_m0.9_bs128_ep15_s0
+skip (already done): nesterov_lr0.1_m0.9_bs128_ep15_s0
+skip (already done): nesterov_lr0.01_m0.9_bs128_ep15_s0
+skip (already done): nesterov_lr0.001_m0.9_bs128_ep15_s0
+skip (already done): nesterov_lr0.0001_m0.9_bs128_ep15_s0
+skip (already done): adagrad_lr0.1_bs128_ep15_s0
+skip (already done): adagrad_lr0.01_bs128_ep15_s0
+skip (already done): adagrad_lr0.001_bs128_ep15_s0
+skip (already done): adagrad_lr0.0001_bs128_ep15_s0
+skip (already done): rmsprop_lr0.1_bs128_ep15_s0
+skip (already done): rmsprop_lr0.01_bs128_ep15_s0
+skip (already done): rmsprop_lr0.001_bs128_ep15_s0
+skip (already done): rmsprop_lr0.0001_bs128_ep15_s0
+skip (already done): adam_lr0.1_bs128_ep15_s0
+skip (already done): adam_lr0.01_bs128_ep15_s0
+skip (already done): adam_lr0.001_bs128_ep15_s0
+skip (already done): adam_lr0.0001_bs128_ep15_s0
+skip (already done): adamw_lr0.1_bs128_ep15_s0
+skip (already done): adamw_lr0.01_bs128_ep15_s0
+skip (already done): adamw_lr0.001_bs128_ep15_s0
+skip (already done): adamw_lr0.0001_bs128_ep15_s0
+===== e2 =====
+skip (already done): sgd_lr0.1_bs128_ep20_s0
+skip (already done): sgd_lr0.1_bs128_ep20_s1
+skip (already done): sgd_lr0.1_bs128_ep20_s2
+skip (already done): momentum_lr0.01_m0.9_bs128_ep20_s0
+skip (already done): momentum_lr0.01_m0.9_bs128_ep20_s1
+skip (already done): momentum_lr0.01_m0.9_bs128_ep20_s2
+skip (already done): nesterov_lr0.01_m0.9_bs128_ep20_s0
+skip (already done): nesterov_lr0.01_m0.9_bs128_ep20_s1
+skip (already done): nesterov_lr0.01_m0.9_bs128_ep20_s2
+skip (already done): adagrad_lr0.01_bs128_ep20_s0
+skip (already done): adagrad_lr0.01_bs128_ep20_s1
+skip (already done): adagrad_lr0.01_bs128_ep20_s2
+skip (already done): rmsprop_lr0.001_bs128_ep20_s0
+skip (already done): rmsprop_lr0.001_bs128_ep20_s1
+skip (already done): rmsprop_lr0.001_bs128_ep20_s2
+skip (already done): adam_lr0.001_bs128_ep20_s0
+skip (already done): adam_lr0.001_bs128_ep20_s1
+skip (already done): adam_lr0.001_bs128_ep20_s2
+skip (already done): adamw_lr0.001_bs128_ep20_s0
+skip (already done): adamw_lr0.001_bs128_ep20_s1
+skip (already done): adamw_lr0.001_bs128_ep20_s2
+===== e3 =====
+skip (already done): momentum_lr0.01_m0.0_bs128_ep20_s0
+skip (already done): momentum_lr0.01_m0.5_bs128_ep20_s0
+skip (already done): momentum_lr0.01_m0.9_bs128_ep20_s0
+skip (already done): momentum_lr0.01_m0.99_bs128_ep20_s0
+run: nesterov_lr0.01_m0.5_bs128_ep20_s0   device: cuda
+epoch   0 | train loss 2.9991 acc 0.0806 | val loss 2.9912 acc 0.0782 | 0.00s
+epoch   1 | train loss 0.4101 acc 0.8497 | val loss 0.4198 acc 0.8436 | 1.57s
+epoch   2 | train loss 0.3080 acc 0.8885 | val loss 0.3269 acc 0.8794 | 1.47s
+epoch   3 | train loss 0.2849 acc 0.8949 | val loss 0.3113 acc 0.8835 | 1.45s
+epoch   4 | train loss 0.2737 acc 0.8970 | val loss 0.3014 acc 0.8860 | 1.45s
+epoch   5 | train loss 0.2506 acc 0.9085 | val loss 0.2876 acc 0.8930 | 1.46s
+epoch   6 | train loss 0.2243 acc 0.9182 | val loss 0.2639 acc 0.9010 | 1.46s
+epoch   7 | train loss 0.2146 acc 0.9212 | val loss 0.2603 acc 0.9043 | 1.46s
+epoch   8 | train loss 0.1974 acc 0.9284 | val loss 0.2461 acc 0.9101 | 1.46s
+epoch   9 | train loss 0.1949 acc 0.9287 | val loss 0.2489 acc 0.9051 | 1.46s
+epoch  10 | train loss 0.1861 acc 0.9319 | val loss 0.2434 acc 0.9075 | 1.46s
+epoch  11 | train loss 0.1730 acc 0.9371 | val loss 0.2353 acc 0.9145 | 1.46s
+epoch  12 | train loss 0.1671 acc 0.9394 | val loss 0.2341 acc 0.9124 | 1.46s
+epoch  13 | train loss 0.1730 acc 0.9354 | val loss 0.2545 acc 0.9070 | 1.47s
+epoch  14 | train loss 0.1511 acc 0.9442 | val loss 0.2351 acc 0.9135 | 1.46s
+epoch  15 | train loss 0.1390 acc 0.9494 | val loss 0.2276 acc 0.9179 | 1.47s
+epoch  16 | train loss 0.1342 acc 0.9505 | val loss 0.2279 acc 0.9175 | 1.47s
+epoch  17 | train loss 0.1457 acc 0.9464 | val loss 0.2386 acc 0.9107 | 1.47s
+epoch  18 | train loss 0.1218 acc 0.9576 | val loss 0.2174 acc 0.9199 | 1.47s
+epoch  19 | train loss 0.1176 acc 0.9584 | val loss 0.2225 acc 0.9184 | 1.47s
+epoch  20 | train loss 0.1123 acc 0.9599 | val loss 0.2261 acc 0.9179 | 1.47s
+skip (already done): nesterov_lr0.01_m0.9_bs128_ep20_s0
+run: nesterov_lr0.01_m0.99_bs128_ep20_s0   device: cuda
+epoch   0 | train loss 2.9991 acc 0.0806 | val loss 2.9912 acc 0.0782 | 0.00s
+epoch   1 | train loss 0.3211 acc 0.8801 | val loss 0.3306 acc 0.8753 | 1.55s
+epoch   2 | train loss 0.2907 acc 0.8911 | val loss 0.3133 acc 0.8835 | 1.46s
+epoch   3 | train loss 0.2569 acc 0.9019 | val loss 0.2912 acc 0.8908 | 1.43s
+epoch   4 | train loss 0.2464 acc 0.9058 | val loss 0.2900 acc 0.8907 | 1.43s
+epoch   5 | train loss 0.2384 acc 0.9092 | val loss 0.2807 acc 0.8948 | 1.43s
+epoch   6 | train loss 0.2181 acc 0.9184 | val loss 0.2609 acc 0.9035 | 1.43s
+epoch   7 | train loss 0.2309 acc 0.9130 | val loss 0.2836 acc 0.8982 | 1.43s
+epoch   8 | train loss 0.2153 acc 0.9179 | val loss 0.2695 acc 0.9033 | 1.43s
+epoch   9 | train loss 0.2028 acc 0.9243 | val loss 0.2703 acc 0.9027 | 1.43s
+epoch  10 | train loss 0.2153 acc 0.9170 | val loss 0.2795 acc 0.8946 | 1.43s
+epoch  11 | train loss 0.2269 acc 0.9125 | val loss 0.2774 acc 0.8972 | 1.43s
+epoch  12 | train loss 0.2057 acc 0.9236 | val loss 0.2761 acc 0.9008 | 1.43s
+epoch  13 | train loss 0.1963 acc 0.9261 | val loss 0.2608 acc 0.9034 | 1.43s
+epoch  14 | train loss 0.2063 acc 0.9218 | val loss 0.2803 acc 0.8997 | 1.43s
+epoch  15 | train loss 0.2115 acc 0.9198 | val loss 0.2762 acc 0.8986 | 1.43s
+epoch  16 | train loss 0.2020 acc 0.9239 | val loss 0.2829 acc 0.9003 | 1.43s
+epoch  17 | train loss 0.2029 acc 0.9242 | val loss 0.2953 acc 0.9029 | 1.43s
+epoch  18 | train loss 0.2099 acc 0.9206 | val loss 0.2786 acc 0.9004 | 1.43s
+epoch  19 | train loss 0.2024 acc 0.9244 | val loss 0.2799 acc 0.9009 | 1.43s
+epoch  20 | train loss 0.2233 acc 0.9158 | val loss 0.2975 acc 0.8960 | 1.43s
+===== e4 =====
+run: momentum_lr0.01_m0.9_bs32_ep20_s0   device: cuda
+epoch   0 | train loss 2.9991 acc 0.0806 | val loss 2.9912 acc 0.0782 | 0.00s
+epoch   1 | train loss 0.2831 acc 0.8956 | val loss 0.3095 acc 0.8843 | 2.08s
+epoch   2 | train loss 0.2256 acc 0.9181 | val loss 0.2604 acc 0.9028 | 2.09s
+epoch   3 | train loss 0.1866 acc 0.9300 | val loss 0.2445 acc 0.9089 | 2.03s
+epoch   4 | train loss 0.1626 acc 0.9416 | val loss 0.2321 acc 0.9119 | 1.99s
+epoch   5 | train loss 0.1541 acc 0.9428 | val loss 0.2414 acc 0.9126 | 2.10s
+epoch   6 | train loss 0.1236 acc 0.9519 | val loss 0.2308 acc 0.9186 | 1.79s
+epoch   7 | train loss 0.1076 acc 0.9600 | val loss 0.2283 acc 0.9219 | 1.77s
+epoch   8 | train loss 0.1001 acc 0.9636 | val loss 0.2371 acc 0.9206 | 1.77s
+epoch   9 | train loss 0.0946 acc 0.9656 | val loss 0.2362 acc 0.9188 | 1.77s
+epoch  10 | train loss 0.0811 acc 0.9709 | val loss 0.2442 acc 0.9210 | 1.77s
+epoch  11 | train loss 0.0804 acc 0.9696 | val loss 0.2563 acc 0.9180 | 1.80s
+epoch  12 | train loss 0.0745 acc 0.9721 | val loss 0.2638 acc 0.9164 | 1.80s
+epoch  13 | train loss 0.0680 acc 0.9736 | val loss 0.2876 acc 0.9190 | 1.86s
+epoch  14 | train loss 0.0533 acc 0.9802 | val loss 0.2658 acc 0.9201 | 1.83s
+epoch  15 | train loss 0.0615 acc 0.9772 | val loss 0.3045 acc 0.9162 | 1.77s
+epoch  16 | train loss 0.0560 acc 0.9798 | val loss 0.2894 acc 0.9179 | 1.77s
+epoch  17 | train loss 0.0403 acc 0.9861 | val loss 0.2864 acc 0.9196 | 2.05s
+epoch  18 | train loss 0.0541 acc 0.9809 | val loss 0.2967 acc 0.9178 | 1.99s
+epoch  19 | train loss 0.0496 acc 0.9825 | val loss 0.2946 acc 0.9195 | 2.02s
+epoch  20 | train loss 0.0365 acc 0.9880 | val loss 0.3027 acc 0.9213 | 2.02s
+skip (already done): momentum_lr0.01_m0.9_bs128_ep20_s0
+run: momentum_lr0.01_m0.9_bs512_ep20_s0   device: cuda
+epoch   0 | train loss 2.9991 acc 0.0806 | val loss 2.9912 acc 0.0782 | 0.00s
+epoch   1 | train loss 0.4077 acc 0.8507 | val loss 0.4193 acc 0.8457 | 1.83s
+epoch   2 | train loss 0.3256 acc 0.8817 | val loss 0.3442 acc 0.8727 | 1.73s
+epoch   3 | train loss 0.2877 acc 0.8953 | val loss 0.3139 acc 0.8834 | 1.74s
+epoch   4 | train loss 0.2690 acc 0.9000 | val loss 0.2953 acc 0.8901 | 1.72s
+epoch   5 | train loss 0.2375 acc 0.9130 | val loss 0.2720 acc 0.9007 | 1.73s
+epoch   6 | train loss 0.2342 acc 0.9124 | val loss 0.2745 acc 0.8960 | 1.73s
+epoch   7 | train loss 0.2155 acc 0.9212 | val loss 0.2581 acc 0.9048 | 1.73s
+epoch   8 | train loss 0.2072 acc 0.9224 | val loss 0.2506 acc 0.9070 | 1.73s
+epoch   9 | train loss 0.1948 acc 0.9287 | val loss 0.2459 acc 0.9085 | 1.73s
+epoch  10 | train loss 0.1832 acc 0.9336 | val loss 0.2388 acc 0.9118 | 1.73s
+epoch  11 | train loss 0.1834 acc 0.9315 | val loss 0.2400 acc 0.9099 | 1.73s
+epoch  12 | train loss 0.1622 acc 0.9404 | val loss 0.2266 acc 0.9150 | 1.73s
+epoch  13 | train loss 0.1633 acc 0.9406 | val loss 0.2286 acc 0.9154 | 1.73s
+epoch  14 | train loss 0.1520 acc 0.9442 | val loss 0.2352 acc 0.9153 | 1.73s
+epoch  15 | train loss 0.1524 acc 0.9442 | val loss 0.2351 acc 0.9146 | 1.73s
+epoch  16 | train loss 0.1369 acc 0.9521 | val loss 0.2205 acc 0.9192 | 1.73s
+epoch  17 | train loss 0.1330 acc 0.9515 | val loss 0.2279 acc 0.9167 | 1.73s
+epoch  18 | train loss 0.1257 acc 0.9548 | val loss 0.2224 acc 0.9205 | 1.73s
+epoch  19 | train loss 0.1238 acc 0.9556 | val loss 0.2289 acc 0.9179 | 1.73s
+epoch  20 | train loss 0.1116 acc 0.9597 | val loss 0.2220 acc 0.9212 | 1.73s
+run: adam_lr0.001_bs32_ep20_s0   device: cuda
+epoch   0 | train loss 2.9991 acc 0.0806 | val loss 2.9912 acc 0.0782 | 0.00s
+epoch   1 | train loss 0.2524 acc 0.9089 | val loss 0.2895 acc 0.8951 | 2.34s
+epoch   2 | train loss 0.2133 acc 0.9207 | val loss 0.2585 acc 0.9061 | 2.22s
+epoch   3 | train loss 0.1668 acc 0.9383 | val loss 0.2329 acc 0.9127 | 2.25s
+epoch   4 | train loss 0.1578 acc 0.9423 | val loss 0.2422 acc 0.9123 | 2.24s
+epoch   5 | train loss 0.1177 acc 0.9557 | val loss 0.2253 acc 0.9213 | 2.25s
+epoch   6 | train loss 0.1054 acc 0.9601 | val loss 0.2427 acc 0.9202 | 2.19s
+epoch   7 | train loss 0.0826 acc 0.9704 | val loss 0.2274 acc 0.9248 | 2.27s
+epoch   8 | train loss 0.0727 acc 0.9728 | val loss 0.2380 acc 0.9214 | 2.20s
+epoch   9 | train loss 0.0661 acc 0.9749 | val loss 0.2543 acc 0.9228 | 2.16s
+epoch  10 | train loss 0.0532 acc 0.9811 | val loss 0.2630 acc 0.9257 | 2.22s
+epoch  11 | train loss 0.0547 acc 0.9796 | val loss 0.3056 acc 0.9241 | 1.86s
+epoch  12 | train loss 0.0427 acc 0.9859 | val loss 0.2691 acc 0.9244 | 1.85s
+epoch  13 | train loss 0.0454 acc 0.9839 | val loss 0.3250 acc 0.9203 | 1.85s
+epoch  14 | train loss 0.0434 acc 0.9836 | val loss 0.3531 acc 0.9208 | 2.09s
+epoch  15 | train loss 0.0341 acc 0.9882 | val loss 0.3398 acc 0.9206 | 2.22s
+epoch  16 | train loss 0.0334 acc 0.9876 | val loss 0.3683 acc 0.9217 | 2.05s
+epoch  17 | train loss 0.0386 acc 0.9852 | val loss 0.3833 acc 0.9176 | 2.18s
+epoch  18 | train loss 0.0405 acc 0.9867 | val loss 0.3715 acc 0.9183 | 2.22s
+epoch  19 | train loss 0.0290 acc 0.9906 | val loss 0.4189 acc 0.9201 | 2.20s
+epoch  20 | train loss 0.0206 acc 0.9928 | val loss 0.4065 acc 0.9230 | 1.93s
+skip (already done): adam_lr0.001_bs128_ep20_s0
+run: adam_lr0.001_bs512_ep20_s0   device: cuda
+epoch   0 | train loss 2.9991 acc 0.0806 | val loss 2.9912 acc 0.0782 | 0.00s
+epoch   1 | train loss 0.3536 acc 0.8709 | val loss 0.3705 acc 0.8636 | 1.85s
+epoch   2 | train loss 0.2733 acc 0.9003 | val loss 0.2953 acc 0.8876 | 1.73s
+epoch   3 | train loss 0.2277 acc 0.9155 | val loss 0.2601 acc 0.9021 | 1.74s
+epoch   4 | train loss 0.2015 acc 0.9254 | val loss 0.2462 acc 0.9063 | 1.73s
+epoch   5 | train loss 0.1777 acc 0.9336 | val loss 0.2346 acc 0.9135 | 1.74s
+epoch   6 | train loss 0.1658 acc 0.9378 | val loss 0.2324 acc 0.9142 | 1.73s
+epoch   7 | train loss 0.1509 acc 0.9439 | val loss 0.2326 acc 0.9155 | 1.73s
+epoch   8 | train loss 0.1375 acc 0.9502 | val loss 0.2221 acc 0.9174 | 1.73s
+epoch   9 | train loss 0.1271 acc 0.9538 | val loss 0.2241 acc 0.9202 | 1.73s
+epoch  10 | train loss 0.1022 acc 0.9638 | val loss 0.2242 acc 0.9204 | 1.73s
+epoch  11 | train loss 0.0948 acc 0.9664 | val loss 0.2146 acc 0.9243 | 1.73s
+epoch  12 | train loss 0.0831 acc 0.9704 | val loss 0.2226 acc 0.9266 | 1.73s
+epoch  13 | train loss 0.0788 acc 0.9721 | val loss 0.2284 acc 0.9243 | 1.73s
+epoch  14 | train loss 0.0639 acc 0.9775 | val loss 0.2447 acc 0.9251 | 1.73s
+epoch  15 | train loss 0.0568 acc 0.9818 | val loss 0.2351 acc 0.9224 | 1.73s
+epoch  16 | train loss 0.0516 acc 0.9840 | val loss 0.2460 acc 0.9226 | 1.73s
+epoch  17 | train loss 0.0461 acc 0.9849 | val loss 0.2556 acc 0.9219 | 1.73s
+epoch  18 | train loss 0.0420 acc 0.9857 | val loss 0.2651 acc 0.9248 | 1.73s
+epoch  19 | train loss 0.0354 acc 0.9881 | val loss 0.2751 acc 0.9229 | 1.73s
+epoch  20 | train loss 0.0366 acc 0.9872 | val loss 0.2945 acc 0.9223 | 1.73s
+===== e5 =====
+run: momentum_lr0.01_m0.9_bs128_ep50_s0   device: cuda
+epoch   0 | train loss 2.9991 acc 0.0806 | val loss 2.9912 acc 0.0782 | 0.00s
+epoch   1 | train loss 0.3127 acc 0.8846 | val loss 0.3340 acc 0.8734 | 1.58s
+epoch   2 | train loss 0.2558 acc 0.9047 | val loss 0.2893 acc 0.8907 | 1.47s
+epoch   3 | train loss 0.2161 acc 0.9191 | val loss 0.2637 acc 0.9013 | 1.45s
+epoch   4 | train loss 0.1976 acc 0.9267 | val loss 0.2471 acc 0.9037 | 1.45s
+epoch   5 | train loss 0.1850 acc 0.9312 | val loss 0.2459 acc 0.9085 | 1.46s
+epoch   6 | train loss 0.1600 acc 0.9396 | val loss 0.2358 acc 0.9137 | 1.46s
+epoch   7 | train loss 0.1603 acc 0.9399 | val loss 0.2421 acc 0.9107 | 1.46s
+epoch   8 | train loss 0.1347 acc 0.9494 | val loss 0.2313 acc 0.9181 | 1.46s
+epoch   9 | train loss 0.1081 acc 0.9619 | val loss 0.2227 acc 0.9215 | 1.46s
+epoch  10 | train loss 0.0994 acc 0.9647 | val loss 0.2226 acc 0.9203 | 1.46s
+epoch  11 | train loss 0.1016 acc 0.9630 | val loss 0.2393 acc 0.9136 | 1.46s
+epoch  12 | train loss 0.0835 acc 0.9694 | val loss 0.2267 acc 0.9218 | 1.46s
+epoch  13 | train loss 0.0720 acc 0.9740 | val loss 0.2350 acc 0.9246 | 1.46s
+epoch  14 | train loss 0.0749 acc 0.9731 | val loss 0.2410 acc 0.9200 | 1.46s
+epoch  15 | train loss 0.0560 acc 0.9801 | val loss 0.2557 acc 0.9234 | 1.46s
+epoch  16 | train loss 0.0541 acc 0.9804 | val loss 0.2651 acc 0.9234 | 1.46s
+epoch  17 | train loss 0.0447 acc 0.9866 | val loss 0.2500 acc 0.9248 | 1.46s
+epoch  18 | train loss 0.0393 acc 0.9870 | val loss 0.2695 acc 0.9226 | 1.46s
+epoch  19 | train loss 0.0403 acc 0.9856 | val loss 0.2915 acc 0.9234 | 1.46s
+epoch  20 | train loss 0.0379 acc 0.9864 | val loss 0.3115 acc 0.9193 | 1.46s
+epoch  21 | train loss 0.0307 acc 0.9905 | val loss 0.2919 acc 0.9222 | 1.46s
+epoch  22 | train loss 0.0337 acc 0.9888 | val loss 0.2904 acc 0.9206 | 1.46s
+epoch  23 | train loss 0.0239 acc 0.9919 | val loss 0.3117 acc 0.9265 | 1.46s
+epoch  24 | train loss 0.0197 acc 0.9942 | val loss 0.3187 acc 0.9259 | 1.46s
+epoch  25 | train loss 0.0231 acc 0.9919 | val loss 0.3676 acc 0.9232 | 1.46s
+epoch  26 | train loss 0.0187 acc 0.9942 | val loss 0.3369 acc 0.9247 | 1.46s
+epoch  27 | train loss 0.0144 acc 0.9963 | val loss 0.3563 acc 0.9256 | 1.46s
+epoch  28 | train loss 0.0153 acc 0.9951 | val loss 0.3664 acc 0.9238 | 1.46s
+epoch  29 | train loss 0.0105 acc 0.9972 | val loss 0.3687 acc 0.9264 | 1.46s
+epoch  30 | train loss 0.0139 acc 0.9951 | val loss 0.3765 acc 0.9229 | 1.46s
+epoch  31 | train loss 0.0109 acc 0.9974 | val loss 0.3680 acc 0.9242 | 1.46s
+epoch  32 | train loss 0.0112 acc 0.9975 | val loss 0.3494 acc 0.9262 | 1.46s
+epoch  33 | train loss 0.0083 acc 0.9980 | val loss 0.3687 acc 0.9269 | 1.46s
+epoch  34 | train loss 0.0109 acc 0.9966 | val loss 0.4195 acc 0.9254 | 1.46s
+epoch  35 | train loss 0.0074 acc 0.9979 | val loss 0.4122 acc 0.9283 | 1.46s
+epoch  36 | train loss 0.0093 acc 0.9971 | val loss 0.4247 acc 0.9244 | 1.46s
+epoch  37 | train loss 0.0060 acc 0.9984 | val loss 0.4284 acc 0.9248 | 1.46s
+epoch  38 | train loss 0.0064 acc 0.9983 | val loss 0.4237 acc 0.9260 | 1.46s
+epoch  39 | train loss 0.0057 acc 0.9983 | val loss 0.4263 acc 0.9256 | 1.46s
+epoch  40 | train loss 0.0052 acc 0.9988 | val loss 0.4299 acc 0.9265 | 1.45s
+epoch  41 | train loss 0.0115 acc 0.9961 | val loss 0.4603 acc 0.9227 | 1.46s
+epoch  42 | train loss 0.0137 acc 0.9951 | val loss 0.4650 acc 0.9222 | 1.46s
+epoch  43 | train loss 0.0055 acc 0.9986 | val loss 0.4213 acc 0.9269 | 1.46s
+epoch  44 | train loss 0.0034 acc 0.9991 | val loss 0.4427 acc 0.9269 | 1.46s
+epoch  45 | train loss 0.0076 acc 0.9975 | val loss 0.4520 acc 0.9260 | 1.46s
+epoch  46 | train loss 0.0058 acc 0.9982 | val loss 0.4595 acc 0.9277 | 1.46s
+epoch  47 | train loss 0.0038 acc 0.9991 | val loss 0.4424 acc 0.9253 | 1.46s
+epoch  48 | train loss 0.0053 acc 0.9985 | val loss 0.4684 acc 0.9259 | 1.45s
+epoch  49 | train loss 0.0026 acc 0.9995 | val loss 0.4485 acc 0.9257 | 1.45s
+epoch  50 | train loss 0.0040 acc 0.9990 | val loss 0.4811 acc 0.9266 | 1.45s
+test loss 0.5284 acc 0.9210
+run: adam_lr0.001_bs128_ep50_s0   device: cuda
+epoch   0 | train loss 2.9991 acc 0.0806 | val loss 2.9912 acc 0.0782 | 0.00s
+epoch   1 | train loss 0.2707 acc 0.9005 | val loss 0.2948 acc 0.8887 | 1.60s
+epoch   2 | train loss 0.2224 acc 0.9166 | val loss 0.2639 acc 0.9033 | 1.48s
+epoch   3 | train loss 0.1883 acc 0.9318 | val loss 0.2472 acc 0.9085 | 1.47s
+epoch   4 | train loss 0.1619 acc 0.9397 | val loss 0.2325 acc 0.9127 | 1.48s
+epoch   5 | train loss 0.1564 acc 0.9405 | val loss 0.2400 acc 0.9096 | 1.48s
+epoch   6 | train loss 0.1266 acc 0.9518 | val loss 0.2341 acc 0.9144 | 1.48s
+epoch   7 | train loss 0.1177 acc 0.9570 | val loss 0.2349 acc 0.9170 | 1.47s
+epoch   8 | train loss 0.0867 acc 0.9688 | val loss 0.2303 acc 0.9249 | 1.47s
+epoch   9 | train loss 0.0751 acc 0.9724 | val loss 0.2321 acc 0.9230 | 1.47s
+epoch  10 | train loss 0.0562 acc 0.9802 | val loss 0.2473 acc 0.9243 | 1.47s
+epoch  11 | train loss 0.0582 acc 0.9787 | val loss 0.2628 acc 0.9216 | 1.47s
+epoch  12 | train loss 0.0532 acc 0.9793 | val loss 0.2751 acc 0.9222 | 1.47s
+epoch  13 | train loss 0.0481 acc 0.9816 | val loss 0.2987 acc 0.9217 | 1.47s
+epoch  14 | train loss 0.0412 acc 0.9849 | val loss 0.2994 acc 0.9215 | 1.47s
+epoch  15 | train loss 0.0361 acc 0.9880 | val loss 0.2933 acc 0.9231 | 1.47s
+epoch  16 | train loss 0.0402 acc 0.9847 | val loss 0.3617 acc 0.9214 | 1.47s
+epoch  17 | train loss 0.0231 acc 0.9926 | val loss 0.3119 acc 0.9238 | 1.47s
+epoch  18 | train loss 0.0213 acc 0.9932 | val loss 0.3217 acc 0.9232 | 1.47s
+epoch  19 | train loss 0.0191 acc 0.9935 | val loss 0.3416 acc 0.9241 | 1.47s
+epoch  20 | train loss 0.0226 acc 0.9930 | val loss 0.3064 acc 0.9261 | 1.47s
+epoch  21 | train loss 0.0175 acc 0.9936 | val loss 0.3529 acc 0.9238 | 1.47s
+epoch  22 | train loss 0.0179 acc 0.9941 | val loss 0.3501 acc 0.9227 | 1.47s
+epoch  23 | train loss 0.0156 acc 0.9951 | val loss 0.3723 acc 0.9214 | 1.47s
+epoch  24 | train loss 0.0222 acc 0.9916 | val loss 0.3836 acc 0.9214 | 1.47s
+epoch  25 | train loss 0.0188 acc 0.9940 | val loss 0.4101 acc 0.9211 | 1.47s
+epoch  26 | train loss 0.0161 acc 0.9942 | val loss 0.4202 acc 0.9205 | 1.47s
+epoch  27 | train loss 0.0158 acc 0.9949 | val loss 0.3755 acc 0.9224 | 1.47s
+epoch  28 | train loss 0.0101 acc 0.9966 | val loss 0.4274 acc 0.9206 | 1.47s
+epoch  29 | train loss 0.0149 acc 0.9947 | val loss 0.4451 acc 0.9235 | 1.47s
+epoch  30 | train loss 0.0103 acc 0.9966 | val loss 0.4433 acc 0.9183 | 1.47s
+epoch  31 | train loss 0.0089 acc 0.9971 | val loss 0.4538 acc 0.9243 | 1.47s
+epoch  32 | train loss 0.0103 acc 0.9966 | val loss 0.4424 acc 0.9228 | 1.47s
+epoch  33 | train loss 0.0092 acc 0.9969 | val loss 0.4673 acc 0.9226 | 1.47s
+epoch  34 | train loss 0.0092 acc 0.9969 | val loss 0.4708 acc 0.9235 | 1.47s
+epoch  35 | train loss 0.0084 acc 0.9972 | val loss 0.4714 acc 0.9238 | 1.47s
+epoch  36 | train loss 0.0098 acc 0.9969 | val loss 0.4598 acc 0.9217 | 1.47s
+epoch  37 | train loss 0.0093 acc 0.9968 | val loss 0.4750 acc 0.9264 | 1.47s
+epoch  38 | train loss 0.0132 acc 0.9957 | val loss 0.5270 acc 0.9226 | 1.47s
+epoch  39 | train loss 0.0100 acc 0.9963 | val loss 0.5345 acc 0.9221 | 1.47s
+epoch  40 | train loss 0.0093 acc 0.9966 | val loss 0.5085 acc 0.9215 | 1.47s
+epoch  41 | train loss 0.0095 acc 0.9968 | val loss 0.4908 acc 0.9245 | 1.47s
+epoch  42 | train loss 0.0057 acc 0.9981 | val loss 0.5177 acc 0.9211 | 1.47s
+epoch  43 | train loss 0.0062 acc 0.9979 | val loss 0.4750 acc 0.9251 | 1.46s
+epoch  44 | train loss 0.0077 acc 0.9973 | val loss 0.5338 acc 0.9238 | 1.46s
+epoch  45 | train loss 0.0058 acc 0.9982 | val loss 0.4787 acc 0.9234 | 1.47s
+epoch  46 | train loss 0.0070 acc 0.9976 | val loss 0.5130 acc 0.9247 | 1.46s
+epoch  47 | train loss 0.0049 acc 0.9984 | val loss 0.5560 acc 0.9234 | 1.46s
+epoch  48 | train loss 0.0078 acc 0.9974 | val loss 0.5393 acc 0.9196 | 1.46s
+epoch  49 | train loss 0.0107 acc 0.9961 | val loss 0.5919 acc 0.9198 | 1.46s
+epoch  50 | train loss 0.0052 acc 0.9984 | val loss 0.5208 acc 0.9215 | 1.46s
+test loss 0.5394 acc 0.9222
+finished all in 8.8 min

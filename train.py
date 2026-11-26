@@ -162,6 +162,13 @@ def sync():
         torch.cuda.synchronize()
 
 
+def make_run_name(optimizer, lr, momentum, batch_size, epochs, seed):
+    """e.g. 'adam_lr0.001_bs128_ep15_s0'. Only momentum/nesterov use beta,
+    so only they get '_m0.9' in their name."""
+    m_part = f"_m{momentum}" if optimizer in ("momentum", "nesterov") else ""
+    return f"{optimizer}_lr{lr}{m_part}_bs{batch_size}_ep{epochs}_s{seed}"
+
+
 def save_summary(summary):
     """Add this run to results/summary.csv, replacing an older row of the same run."""
     path = os.path.join(RESULTS_DIR, "summary.csv")
@@ -185,11 +192,9 @@ def main():
     optimizer = get_optimizer(args.optimizer, model.parameters(), args.lr, args.momentum)
     shuffle_gen = torch.Generator().manual_seed(args.seed)
 
-    # Only momentum/nesterov use beta, so only they get it in their name.
     uses_momentum = args.optimizer in ("momentum", "nesterov")
-    m_part = f"_m{args.momentum}" if uses_momentum else ""
-    run_name = (f"{args.optimizer}_lr{args.lr}{m_part}"
-                f"_bs{args.batch_size}_ep{args.epochs}_s{args.seed}")
+    run_name = make_run_name(args.optimizer, args.lr, args.momentum,
+                             args.batch_size, args.epochs, args.seed)
     print(f"run: {run_name}   device: {DEVICE}")
 
     rows = []
