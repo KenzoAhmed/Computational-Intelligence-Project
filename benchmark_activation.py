@@ -8,24 +8,22 @@ Usage:   python benchmark_activation.py   -> results/activation_timing.csv
 import csv
 import os
 import statistics
-import time
 
 import torch
 import torch.nn as nn
 
 import train
+from benchmark_time import ROUNDS, time_one_epoch
+from model import FashionCNN
 
-ROUNDS = 5   # timed rounds (plus one warm-up round that is not counted)
+ACTIVATIONS = {"relu": nn.ReLU, "silu": nn.SiLU}
 
 
 def make_model(activation):
-    """The seed-0 starting model, with every SiLU swapped for `activation`."""
-    model = train.get_initial_model(0)
-    for container in [model.block1, model.block2, model.classifier]:
-        for i, layer in enumerate(container):
-            if isinstance(layer, nn.SiLU):
-                container[i] = activation()
-    return model
+    """The seed-0 starting weights in a network with the given activation."""
+    model = FashionCNN(activation)
+    model.load_state_dict(torch.load(os.path.join(train.INIT_DIR, "seed0.pt")))
+    return model.to(train.DEVICE)
 
 
 def main():
@@ -33,19 +31,15 @@ def main():
     data = train.load_data()
     rows = []
     for batch_size in [128, 32]:
-        variants = [(opt, act) for opt in ["sgd", "adam"] for act in ["relu", "silu"]]
+        variants = [(opt, act) for opt in ["sgd", "adam"] for act in ACTIVATIONS]
         times = {v: [] for v in variants}
         for round_number in range(ROUNDS + 1):        # round 0 = warm-up
             for opt, act in variants:
-                model = make_model(nn.ReLU if act == "relu" else nn.SiLU)
+                model = make_model(ACTIVATIONS[act])
                 optimizer = train.get_optimizer(opt, model.parameters(), lr=1e-3, momentum=0.9)
-                generator = torch.Generator().manual_seed(0)
-                train.sync()
-                start = time.perf_counter()
-                train.train_one_epoch(model, optimizer, data, batch_size, generator, 1, [])
-                train.sync()
+                seconds = time_one_epoch(model, optimizer, data, batch_size)
                 if round_number > 0:
-                    times[(opt, act)].append(time.perf_counter() - start)
+                    times[(opt, act)].append(seconds)
         for opt, act in variants:
             rows.append({"optimizer": opt, "activation": act, "batch_size": batch_size,
                          "mean_s": statistics.mean(times[(opt, act)]),

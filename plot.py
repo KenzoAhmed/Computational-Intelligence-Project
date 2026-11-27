@@ -1,11 +1,8 @@
 """Turn the results CSVs into figures (figures/*.png) and summary tables.
 
 Usage:
-    python plot.py         (version 1, after `python run_experiments.py all`)
-    python v2/plot.py      (version 2: the same file, reading v2/results)
+    python plot.py         (after `python run_experiments.py all` and benchmark_time.py)
 
-The same file works for both versions: it imports train.py / run_experiments.py
-from its OWN folder, so v2/plot.py reads v2/results and writes v2/figures.
 Prints one table per experiment and saves results/e2_table.csv.
 
 SiLU VERSION: same figures as the ReLU version (whose figures are kept in
@@ -68,13 +65,6 @@ def plot_band(ax, curves, column, color, label=None, style="-"):
     mean, low, high = mean_min_max(curves)
     ax.plot(mean.index, mean[column], style, color=color, label=label)
     ax.fill_between(mean.index, low[column], high[column], color=color, alpha=0.15)
-    return mean
-
-
-def epochs_to_target(fine_curve):
-    """First time (to ~0.1 epoch) that val acc >= TARGET_ACC; None if never."""
-    hits = fine_curve[fine_curve["val_acc"] >= TARGET_ACC]
-    return float(hits["epoch"].iloc[0]) if len(hits) else None
 
 
 def summary_rows(names):
@@ -209,19 +199,17 @@ def plot_e2():
     for opt in OPTIMIZERS:
         lr = best_lr(opt)
         curves = load_seeds(opt, lr)
-        n_diverged = summary_rows([make_run_name(opt, lr, 0.9, 128, 20, s)
-                                   for s in SEEDS])["diverged"].sum()
+        runs = summary_rows([make_run_name(opt, lr, 0.9, 128, 20, s) for s in SEEDS])
+        n_diverged = runs["diverged"].sum()
         # a diverged seed stops after epoch 1, so later points come from the others
         label = f"{opt} (lr={lr})" + (f", {n_diverged}/3 seeds diverged" if n_diverged else "")
-        mean = None
         for ax, col in zip(axes, ["train_loss", "val_loss", "val_acc"]):
-            mean = plot_band(ax, curves, col, COLORS[opt], label,
-                             "--" if opt in DASHED else "-")
+            plot_band(ax, curves, col, COLORS[opt], label,
+                      "--" if opt in DASHED else "-")
         plot_band(ax_early, load_seeds(opt, lr, fine=True), "val_acc", COLORS[opt],
                   opt + (f" ({n_diverged}/3 seeds diverged)" if n_diverged else ""),
                   "--" if opt in DASHED else "-")
 
-        runs = summary_rows([make_run_name(opt, lr, 0.9, 128, 20, s) for s in SEEDS])
         # diverged seeds are left out of the per-curve numbers (and of the
         # final losses, which are NaN for them); test_acc_mean still includes
         # them (about 0.10 each), because that is what the protocol produced.
@@ -285,12 +273,11 @@ def plot_e3():
             if opt == "nesterov" and beta == 0.0:
                 continue                 # same as plain SGD (momentum beta=0)
             curves = load_seeds(opt, lr, momentum=beta)
-            n_diverged = summary_rows([make_run_name(opt, lr, beta, 128, 20, s)
-                                       for s in SEEDS])["diverged"].sum()
+            runs = summary_rows([make_run_name(opt, lr, beta, 128, 20, s) for s in SEEDS])
+            n_diverged = runs["diverged"].sum()
             label = f"{opt} β={beta}" + (f" ({n_diverged}/3 diverged)" if n_diverged else "")
             plot_band(axes[0], curves, "train_loss", color, label, style)
             plot_band(axes[1], curves, "val_acc", color, None, style)
-            runs = summary_rows([make_run_name(opt, lr, beta, 128, 20, s) for s in SEEDS])
             print(f"  {label:16s} best val acc {mean_std(runs['best_val_acc'])}  "
                   f"final val acc {mean_std(runs['final_val_acc'])}  "
                   f"final train loss {runs['final_train_loss'].mean():.4f}  "
@@ -371,42 +358,28 @@ def plot_e5():
 
 # ---------------------------------------------------------------------- E6
 def plot_e6():
-    """Uses results/e6_timing.csv from benchmark_time.py (round-robin timing).
-    The version-2 file also has an 'impl' column (torch vs our own optimizers)."""
+    """Uses results/e6_timing.csv from benchmark_time.py (round-robin timing)."""
     path = os.path.join(RESULTS_DIR, "e6_timing.csv")
     if not os.path.exists(path):
         print("\nE6: no e6_timing.csv yet (run benchmark_time.py)")
         return
     timing = pd.read_csv(path)
-    impls = list(timing["impl"].unique()) if "impl" in timing else [None]
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.8))
     print("\nE6 cost (round-robin, 5 rounds):")
-    width = 0.8 / len(impls)
     for ax, bs in zip(axes, [128, 32]):
-        sgd = timing[(timing["batch_size"] == bs) & (timing["optimizer"] == "sgd")]
-        sgd_time = sgd[sgd["impl"] == "torch"]["mean_s"].iloc[0] if impls[0] else \
-            sgd["mean_s"].iloc[0]
-        for k, impl in enumerate(impls):
-            rows = timing[timing["batch_size"] == bs]
-            if impl:
-                rows = rows[rows["impl"] == impl]
-            xs = [i + (k - (len(impls) - 1) / 2) * width for i in range(len(rows))]
-            bars = ax.bar(xs, rows["mean_s"], width=width, yerr=rows["std_s"], capsize=3,
-                          color=[COLORS[o] for o in rows["optimizer"]],
-                          alpha=1.0 if k == 0 else 0.55,
-                          hatch=None if k == 0 else "//", label=impl)
-            for _, r in rows.iterrows():
-                print(f"  bs={bs:4d} {r['optimizer']:9s} {impl or '':8s} {r['mean_s']:.3f}s "
-                      f"({(r['mean_s'] / sgd_time - 1) * 100:+.1f}% vs torch sgd)  "
-                      f"state {r['state_mb']:.2f} MB")
+        rows = timing[timing["batch_size"] == bs]
+        sgd_time = rows[rows["optimizer"] == "sgd"]["mean_s"].iloc[0]
+        ax.bar(range(len(rows)), rows["mean_s"], yerr=rows["std_s"], capsize=3,
+               color=[COLORS[o] for o in rows["optimizer"]])
+        for _, r in rows.iterrows():
+            print(f"  bs={bs:4d} {r['optimizer']:9s} {r['mean_s']:.3f}s "
+                  f"({(r['mean_s'] / sgd_time - 1) * 100:+.1f}% vs sgd)  "
+                  f"state {r['state_mb']:.2f} MB")
         ax.set_xticks(range(len(OPTIMIZERS)))
         ax.set_xticklabels(OPTIMIZERS)
-        top = timing[timing["batch_size"] == bs]["mean_s"].max()
-        ax.set_ylim(sgd_time * 0.9, top * 1.05)
+        ax.set_ylim(sgd_time * 0.9, rows["mean_s"].max() * 1.05)
         ax.set_ylabel("seconds per epoch (mean ± std)")
         ax.set_title(f"batch size {bs}  (y-axis zoomed, does not start at 0)")
-        if impls[0]:
-            ax.legend(title="solid = torch, hatched = ours")
     fig.suptitle("E6 (SiLU): time per epoch for each optimizer (RTX 5070 laptop GPU)")
     save(fig, "e6_time.png")
 

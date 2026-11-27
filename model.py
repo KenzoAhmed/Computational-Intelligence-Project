@@ -12,7 +12,9 @@ import torch.nn as nn
 
 
 class FashionCNN(nn.Module):
-    def __init__(self):
+    def __init__(self, activation=nn.SiLU):
+        # activation: nn.SiLU in this version. compare_activations.py and
+        # benchmark_activation.py pass nn.ReLU to rebuild the ReLU network.
         super().__init__()
 
         # Block 1: learns low-level patterns (edges, textures).
@@ -20,9 +22,9 @@ class FashionCNN(nn.Module):
         # Shape: 1x28x28 -> 32x14x14
         self.block1 = nn.Sequential(
             nn.Conv2d(in_channels=1, out_channels=32, kernel_size=3, padding=1),
-            nn.SiLU(),
+            activation(),
             nn.Conv2d(in_channels=32, out_channels=32, kernel_size=3, padding=1),
-            nn.SiLU(),
+            activation(),
             nn.MaxPool2d(kernel_size=2),
         )
 
@@ -30,9 +32,9 @@ class FashionCNN(nn.Module):
         # Shape: 32x14x14 -> 64x7x7
         self.block2 = nn.Sequential(
             nn.Conv2d(in_channels=32, out_channels=64, kernel_size=3, padding=1),
-            nn.SiLU(),
+            activation(),
             nn.Conv2d(in_channels=64, out_channels=64, kernel_size=3, padding=1),
-            nn.SiLU(),
+            activation(),
             nn.MaxPool2d(kernel_size=2),
         )
 
@@ -40,7 +42,7 @@ class FashionCNN(nn.Module):
         self.classifier = nn.Sequential(
             nn.Flatten(),                 # 64*7*7 = 3136 numbers per image
             nn.Linear(64 * 7 * 7, 128),
-            nn.SiLU(),
+            activation(),
             nn.Dropout(p=0.3),            # randomly zeroes 30% of features (training only)
             nn.Linear(128, 10),           # raw scores ("logits"), NO softmax here:
                                           # nn.CrossEntropyLoss applies softmax itself

@@ -63,20 +63,20 @@ optimizer    lr  test_acc_mean  test_acc_std  best_val_acc_mean  final_train_los
     adamw 0.001         0.9193        0.0054             0.9271            0.0108          0.3780        0.2179               4 4 4               0.6138    0.61 0.61 0.72               0.0047             0.0000 0.000 0.000 0.000               0
 
 E6 cost (round-robin, 5 rounds):
-  bs= 128 sgd                1.431s (+0.0% vs torch sgd)  state 0.00 MB
-  bs= 128 momentum           1.447s (+1.2% vs torch sgd)  state 1.78 MB
-  bs= 128 nesterov           1.451s (+1.4% vs torch sgd)  state 1.78 MB
-  bs= 128 adagrad            1.452s (+1.5% vs torch sgd)  state 1.78 MB
-  bs= 128 rmsprop            1.456s (+1.8% vs torch sgd)  state 1.78 MB
-  bs= 128 adam               1.468s (+2.6% vs torch sgd)  state 3.57 MB
-  bs= 128 adamw              1.473s (+3.0% vs torch sgd)  state 3.57 MB
-  bs=  32 sgd                1.907s (+0.0% vs torch sgd)  state 0.00 MB
-  bs=  32 momentum           1.928s (+1.1% vs torch sgd)  state 1.78 MB
-  bs=  32 nesterov           1.948s (+2.2% vs torch sgd)  state 1.78 MB
-  bs=  32 adagrad            2.044s (+7.2% vs torch sgd)  state 1.78 MB
-  bs=  32 rmsprop            2.002s (+5.0% vs torch sgd)  state 1.78 MB
-  bs=  32 adam               2.082s (+9.2% vs torch sgd)  state 3.57 MB
-  bs=  32 adamw              2.124s (+11.4% vs torch sgd)  state 3.57 MB
+  bs= 128 sgd       1.431s (+0.0% vs sgd)  state 0.00 MB
+  bs= 128 momentum  1.447s (+1.2% vs sgd)  state 1.78 MB
+  bs= 128 nesterov  1.451s (+1.4% vs sgd)  state 1.78 MB
+  bs= 128 adagrad   1.452s (+1.5% vs sgd)  state 1.78 MB
+  bs= 128 rmsprop   1.456s (+1.8% vs sgd)  state 1.78 MB
+  bs= 128 adam      1.468s (+2.6% vs sgd)  state 3.57 MB
+  bs= 128 adamw     1.473s (+3.0% vs sgd)  state 3.57 MB
+  bs=  32 sgd       1.907s (+0.0% vs sgd)  state 0.00 MB
+  bs=  32 momentum  1.928s (+1.1% vs sgd)  state 1.78 MB
+  bs=  32 nesterov  1.948s (+2.2% vs sgd)  state 1.78 MB
+  bs=  32 adagrad   2.044s (+7.2% vs sgd)  state 1.78 MB
+  bs=  32 rmsprop   2.002s (+5.0% vs sgd)  state 1.78 MB
+  bs=  32 adam      2.082s (+9.2% vs sgd)  state 3.57 MB
+  bs=  32 adamw     2.124s (+11.4% vs sgd)  state 3.57 MB
 saved cse473-ci-project/figures/e6_time.png
 
 E3 momentum (lr=0.01, 20 epochs, 3 seeds):

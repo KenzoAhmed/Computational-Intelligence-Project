@@ -19,10 +19,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 import torch
-import torch.nn as nn
 
 import run_experiments
 import train
+from benchmark_activation import ACTIVATIONS, make_model
 from plot import FIG_DIR, percent_of_all_units, save
 from train import OPTIMIZERS, ROOT, make_run_name
 
@@ -65,13 +65,8 @@ def start_signal_size():
     train.DEVICE = "cpu"
     X = train.load_data()["val"][0][:1000]
     rows = []
-    for version, activation in [("relu", nn.ReLU), ("silu", nn.SiLU)]:
-        model = train.FashionCNN()
-        model.load_state_dict(torch.load(os.path.join(train.INIT_DIR, "seed0.pt")))
-        for container in [model.block1, model.block2, model.classifier]:
-            for i, layer in enumerate(container):
-                if isinstance(layer, nn.SiLU):
-                    container[i] = activation()        # SiLU -> ReLU for the ReLU row
+    for version, activation in ACTIVATIONS.items():
+        model = make_model(activation)                 # seed-0 weights, on the CPU
         sizes = []
         hooks = [m.register_forward_hook(lambda m, inp, out: sizes.append(
                      inp[0].pow(2).mean().sqrt().item()))
@@ -145,8 +140,9 @@ def compare_e2(summaries):
     for opt in OPTIMIZERS:
         row = {"optimizer": opt}
         for version, summary in summaries.items():
-            runs = seed_runs(summary, opt, best_lr(version, opt))
-            row[f"lr_{version}"] = best_lr(version, opt)
+            lr = best_lr(version, opt)
+            runs = seed_runs(summary, opt, lr)
+            row[f"lr_{version}"] = lr
             row[f"test_mean_{version}"] = runs["test_acc"].mean()
             row[f"test_std_{version}"] = runs["test_acc"].std()
             row[f"best_val_{version}"] = runs["best_val_acc"].mean()

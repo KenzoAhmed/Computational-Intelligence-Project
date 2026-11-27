@@ -32,6 +32,16 @@ def state_megabytes(optimizer):
     return total / 2**20
 
 
+def time_one_epoch(model, optimizer, data, batch_size):
+    """Seconds for one training epoch (same shuffle order every time)."""
+    generator = torch.Generator().manual_seed(0)
+    train.sync()
+    start = time.perf_counter()
+    train.train_one_epoch(model, optimizer, data, batch_size, generator, 1, [])
+    train.sync()
+    return time.perf_counter() - start
+
+
 def main():
     train.EVALS_PER_EPOCH = 1    # no extra validation inside the epoch: time training only
     data = train.load_data()
@@ -44,13 +54,9 @@ def main():
                 model = train.get_initial_model(0)
                 # lr does not change the amount of computation, so one small lr for all
                 optimizer = train.get_optimizer(name, model.parameters(), lr=1e-3, momentum=0.9)
-                generator = torch.Generator().manual_seed(0)
-                train.sync()
-                start = time.perf_counter()
-                train.train_one_epoch(model, optimizer, data, batch_size, generator, 1, [])
-                train.sync()
+                seconds = time_one_epoch(model, optimizer, data, batch_size)
                 if round_number > 0:
-                    times[name].append(time.perf_counter() - start)
+                    times[name].append(seconds)
                 memory[name] = state_megabytes(optimizer)
 
         for name in train.OPTIMIZERS:
