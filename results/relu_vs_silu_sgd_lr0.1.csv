@@ -1,0 +1,7 @@
+version,seed,diverged,best_val_acc,test_acc,epochs_to_88
+relu,0,False,0.9228,0.917,1.7161
+relu,1,False,0.9199,0.9141,1.9207
+relu,2,False,0.9177,0.9123,4.3069
+silu,0,False,0.9249,0.9184,0.9207
+silu,1,False,0.9257,0.9209,0.9207
+silu,2,True,0.1007,0.1,

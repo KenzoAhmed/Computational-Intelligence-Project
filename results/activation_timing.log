@@ -1,0 +1,8 @@
+bs= 128 sgd   relu  1.387s ± 0.008
+bs= 128 sgd   silu  1.417s ± 0.012
+bs= 128 adam  relu  1.424s ± 0.008
+bs= 128 adam  silu  1.460s ± 0.009
+bs=  32 sgd   relu  1.832s ± 0.059
+bs=  32 sgd   silu  1.867s ± 0.014
+bs=  32 adam  relu  2.048s ± 0.126
+bs=  32 adam  silu  2.080s ± 0.067

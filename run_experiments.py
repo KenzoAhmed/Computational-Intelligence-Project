@@ -1,4 +1,4 @@
-"""Run a whole experiment (many train.py runs) with one command.
+"""Run a whole experiment with one command (SiLU VERSION: same experiments as the ReLU version).
 
 Usage:
     python run_experiments.py e1      (or e2, e3, e4, e5)

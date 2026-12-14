@@ -7,7 +7,11 @@ Writes:
     results/<run name>.csv        one row per epoch (losses, accuracies, time)
     results/<run name>_fine.csv   validation measured 10x per epoch (finer convergence speed)
     results/summary.csv           one row per run (settings + final numbers,
-                                  incl. the fraction of "dead" ReLU units)
+                                  incl. the fraction of units whose input
+                                  is always negative, see negative_input_fractions)
+
+SiLU VERSION: the network uses SiLU instead of ReLU (see model.py);
+everything else is identical to the ReLU version on the main branch.
 
 The test set is only evaluated when --test is given (for the final runs),
 so it can never influence which settings we pick.
@@ -181,28 +185,34 @@ def evaluate(model, X, y, batch_size=1000):
 
 
 @torch.no_grad()
-def dead_relu_fractions(model, X, batch_size=1000):
-    """For each of the 5 ReLU layers: the fraction of units (conv channels or
-    FC neurons) that output 0 for EVERY image in X (the validation set).
-    A dead unit gets zero gradient through its own weights, so it cannot fix
-    itself; it can only come back if the layers BEFORE it change its input."""
+def negative_input_fractions(model, X, batch_size=1000):
+    """For each of the 5 SiLU layers: the fraction of units (conv channels or
+    FC neurons) whose INPUT is <= 0 for EVERY image in X (the validation set).
+    Under ReLU such a unit would be "dead" (output 0, gradient 0, it learns
+    nothing); this is exactly the "dead ReLU" number of the ReLU version.
+    Under SiLU the same unit still passes a (small) gradient back, so it is
+    not cut off completely. This number counts units that WOULD be dead under
+    ReLU; it does not prove that they learn (for inputs below about -5,
+    SiLU's gradient is also close to 0)."""
     model.eval()
-    relus = [m for m in model.modules() if isinstance(m, nn.ReLU)]
-    ever_active = [None] * len(relus)
+    silus = [m for m in model.modules() if isinstance(m, nn.SiLU)]
+    ever_positive = [None] * len(silus)
 
     def make_hook(i):
         def hook(module, inputs, output):
-            dims = (0, 2, 3) if output.dim() == 4 else (0,)   # all images (+ positions)
-            active = (output > 0).sum(dim=dims) > 0
-            ever_active[i] = active if ever_active[i] is None else ever_active[i] | active
+            x = inputs[0]                                    # what goes INTO the SiLU
+            dims = (0, 2, 3) if x.dim() == 4 else (0,)      # all images (+ positions)
+            positive = (x > 0).sum(dim=dims) > 0
+            ever_positive[i] = positive if ever_positive[i] is None \
+                else ever_positive[i] | positive
         return hook
 
-    hooks = [r.register_forward_hook(make_hook(i)) for i, r in enumerate(relus)]
+    hooks = [m.register_forward_hook(make_hook(i)) for i, m in enumerate(silus)]
     for start in range(0, len(X), batch_size):
         model(X[start:start + batch_size])
     for h in hooks:
         h.remove()
-    return [1 - a.float().mean().item() for a in ever_active]
+    return [1 - p.float().mean().item() for p in ever_positive]
 
 
 def write_csv(path, rows):
@@ -253,7 +263,7 @@ def main():
                              args.batch_size, args.epochs, args.seed)
     print(f"run: {run_name}   device: {DEVICE}")
 
-    dead_start = dead_relu_fractions(model, data["val"][0])
+    neg_start = negative_input_fractions(model, data["val"][0])
     rows, fine_rows = [], []
     diverged = False
     # Epoch 0 = before any training, so every curve starts from the same point.
@@ -280,8 +290,9 @@ def main():
             diverged = True
             break
 
-    dead_end = dead_relu_fractions(model, data["val"][0])
-    print("dead ReLU fraction per layer at the end:", [round(d, 3) for d in dead_end])
+    neg_end = negative_input_fractions(model, data["val"][0])
+    print("always-negative-input fraction per layer at the end:",
+          [round(d, 3) for d in neg_end])
 
     # Per-epoch and 10x-per-epoch results for this run
     os.makedirs(RESULTS_DIR, exist_ok=True)
@@ -310,10 +321,10 @@ def main():
         "final_train_loss": last["train_loss"], "final_val_loss": last["val_loss"],
         "final_val_acc": last["val_acc"], "epoch_time": epoch_time,
         "epochs_to_88": first_88,                       # measured to 0.1 epoch
-        "dead_relu_start": sum(dead_start) / len(dead_start),
-        # after a NaN run every output fails "> 0", which would fake "100% dead"
-        "dead_relu_end": "" if diverged else sum(dead_end) / len(dead_end),
-        "dead_relu_end_per_layer": "" if diverged else " ".join(f"{d:.3f}" for d in dead_end),
+        "neg_input_start": sum(neg_start) / len(neg_start),
+        # after a NaN run every input fails "> 0", which would fake "100% negative"
+        "neg_input_end": "" if diverged else sum(neg_end) / len(neg_end),
+        "neg_input_end_per_layer": "" if diverged else " ".join(f"{d:.3f}" for d in neg_end),
         "test_loss": test_loss, "test_acc": test_acc,
     })
 
