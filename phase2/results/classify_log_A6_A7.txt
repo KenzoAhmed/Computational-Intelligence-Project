@@ -1,0 +1,80 @@
+A1: network
+   -> network=MLP: mean 0.8962
+   -> network=CNN: mean 0.9261
+   -> network=CNN_BatchNorm: mean 0.9289
+   -> network=DeepCNN: mean 0.9258
+   -> network=GapCNN: mean 0.9261
+CHOSEN: GapCNN
+A2: activation
+   -> act=SiLU: mean 0.9261
+   -> act=GELU: mean 0.9261
+CHOSEN: SiLU
+A3: learning rate
+   -> lr=0.0003: mean 0.9213
+   -> lr=0.001: mean 0.9261
+   -> lr=0.003: mean 0.9312
+   -> lr=0.01: mean 0.9306
+CHOSEN: 0.003
+A4: dropout
+   -> dropout=0.0: mean 0.9294
+   -> dropout=0.3: mean 0.9312
+   -> dropout=0.5: mean 0.9299
+CHOSEN: 0.3
+A5: image shifts
+   -> shift=False: mean 0.9312
+   -> shift=True: mean 0.9360
+CHOSEN: True
+A6: schedule
+   -> schedule=20_constant: mean 0.9360
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_20_decay_Adam_s0                      best val acc 0.9422 (epoch 20)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_20_decay_Adam_s1                      best val acc 0.9380 (epoch 19)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_20_decay_Adam_s2                      best val acc 0.9424 (epoch 20)
+   -> schedule=20_decay: mean 0.9409
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_constant_Adam_s0                   best val acc 0.9385 (epoch 26)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_constant_Adam_s1                   best val acc 0.9376 (epoch 24)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_constant_Adam_s2                   best val acc 0.9387 (epoch 38)
+   -> schedule=40_constant: mean 0.9383
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_decay_Adam_s0                      best val acc 0.9438 (epoch 34)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_decay_Adam_s1                      best val acc 0.9413 (epoch 37)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_decay_Adam_s2                      best val acc 0.9432 (epoch 38)
+   -> schedule=40_decay: mean 0.9428
+CHOSEN: 40_decay
+A7: optimizer
+GapCNN_SiLU_lr0.001_drop0.3_shiftTrue_40_decay_Adam_s0                      best val acc 0.9386 (epoch 35)
+GapCNN_SiLU_lr0.001_drop0.3_shiftTrue_40_decay_Adam_s1                      best val acc 0.9397 (epoch 37)
+GapCNN_SiLU_lr0.001_drop0.3_shiftTrue_40_decay_Adam_s2                      best val acc 0.9397 (epoch 31)
+   -> lr=0.001: mean 0.9393
+   -> lr=0.003: mean 0.9428
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_Adam_s0                       best val acc 0.9444 (epoch 35)
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_Adam_s1                       best val acc 0.9454 (epoch 36)
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_Adam_s2                       best val acc 0.9452 (epoch 39)
+   -> lr=0.01: mean 0.9450
+   Adam: best lr 0.01, mean 0.9450
+GapCNN_SiLU_lr0.001_drop0.3_shiftTrue_40_decay_NAdam_s0                     best val acc 0.9402 (epoch 35)
+GapCNN_SiLU_lr0.001_drop0.3_shiftTrue_40_decay_NAdam_s1                     best val acc 0.9410 (epoch 40)
+GapCNN_SiLU_lr0.001_drop0.3_shiftTrue_40_decay_NAdam_s2                     best val acc 0.9391 (epoch 38)
+   -> lr=0.001: mean 0.9401
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_decay_NAdam_s0                     best val acc 0.9423 (epoch 35)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_decay_NAdam_s1                     best val acc 0.9407 (epoch 35)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_40_decay_NAdam_s2                     best val acc 0.9424 (epoch 36)
+   -> lr=0.003: mean 0.9418
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_NAdam_s0                      best val acc 0.9430 (epoch 37)
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_NAdam_s1                      best val acc 0.9414 (epoch 37)
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_NAdam_s2                      best val acc 0.9414 (epoch 33)
+   -> lr=0.01: mean 0.9419
+   NAdam: best lr 0.01, mean 0.9419
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_Momentum_s0                   best val acc 0.9336 (epoch 38)
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_Momentum_s1                   best val acc 0.9315 (epoch 34)
+GapCNN_SiLU_lr0.01_drop0.3_shiftTrue_40_decay_Momentum_s2                   best val acc 0.9307 (epoch 38)
+   -> lr=0.01: mean 0.9319
+GapCNN_SiLU_lr0.03_drop0.3_shiftTrue_40_decay_Momentum_s0                   best val acc 0.9402 (epoch 33)
+GapCNN_SiLU_lr0.03_drop0.3_shiftTrue_40_decay_Momentum_s1                   best val acc 0.9373 (epoch 35)
+GapCNN_SiLU_lr0.03_drop0.3_shiftTrue_40_decay_Momentum_s2                   best val acc 0.9369 (epoch 36)
+   -> lr=0.03: mean 0.9381
+GapCNN_SiLU_lr0.1_drop0.3_shiftTrue_40_decay_Momentum_s0                    best val acc 0.9419 (epoch 36)
+GapCNN_SiLU_lr0.1_drop0.3_shiftTrue_40_decay_Momentum_s1                    best val acc 0.9376 (epoch 36)
+GapCNN_SiLU_lr0.1_drop0.3_shiftTrue_40_decay_Momentum_s2                    best val acc 0.9401 (epoch 33)
+   -> lr=0.1: mean 0.9399
+   Momentum: best lr 0.1, mean 0.9399
+CHOSEN: Adam 0.01
+final settings: {'network': 'GapCNN', 'act': 'SiLU', 'lr': 0.01, 'dropout': 0.3, 'shift': True, 'schedule': '40_decay', 'optimizer': 'Adam'}

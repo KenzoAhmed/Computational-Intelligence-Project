@@ -69,8 +69,12 @@ def set_seed(seed):
 
 
 # -------------------------------------------------------------------- data
-def load_data():
-    """Return {"train": (X, y), "val": (X, y), "test": (X, y)}, all on the GPU."""
+def load_data(normalize=True):
+    """Return {"train": (X, y), "val": (X, y), "test": (X, y)}, all on the GPU.
+
+    normalize=False (Phase 2 autoencoders) keeps the raw pixels in 0..1,
+    because their decoder ends in a sigmoid, which can only output 0..1.
+    """
     train_full = datasets.FashionMNIST(DATA_DIR, train=True, download=True)
     test = datasets.FashionMNIST(DATA_DIR, train=False, download=True)
 
@@ -89,7 +93,7 @@ def load_data():
 
     # Normalize to mean 0, std 1 using statistics of the TRAINING set only
     # (using val/test statistics would leak information about them).
-    mean, std = X_train.mean(), X_train.std()
+    mean, std = (X_train.mean(), X_train.std()) if normalize else (0.0, 1.0)
     data = {
         "train": ((X_train - mean) / std, y_train),
         "val": ((X_val - mean) / std, y_val),

@@ -1,0 +1,48 @@
+chosen settings: {'network': 'GapCNN', 'act': 'SiLU', 'lr': 0.01, 'dropout': 0.3, 'shift': True, 'schedule': '40_decay', 'optimizer': 'Adam'}
+                        model  seed  accuracy  precision  recall     f1
+              Milestone 1 CNN     0    0.9253     0.9251  0.9253 0.9247
+              Milestone 1 CNN     1    0.9229     0.9230  0.9229 0.9225
+              Milestone 1 CNN     2    0.9207     0.9214  0.9207 0.9210
+Milestone 1 CNN, new training     0    0.9398     0.9398  0.9398 0.9398
+Milestone 1 CNN, new training     1    0.9409     0.9410  0.9409 0.9409
+Milestone 1 CNN, new training     2    0.9375     0.9372  0.9375 0.9372
+               Chosen network     0    0.9395     0.9393  0.9395 0.9393
+               Chosen network     1    0.9394     0.9392  0.9394 0.9392
+               Chosen network     2    0.9375     0.9376  0.9375 0.9375
+                              accuracy         precision          recall              f1        
+                                  mean     std      mean     std    mean     std    mean     std
+model                                                                                           
+Chosen network                  0.9388  0.0011    0.9387  0.0009  0.9388  0.0011  0.9387  0.0010
+Milestone 1 CNN                 0.9230  0.0023    0.9231  0.0019  0.9230  0.0023  0.9227  0.0019
+Milestone 1 CNN, new training   0.9394  0.0017    0.9393  0.0020  0.9394  0.0017  0.9393  0.0019
+                        model      class  precision  recall    f1
+              Milestone 1 CNN    T-shirt      0.858   0.893 0.875
+              Milestone 1 CNN    Trouser      0.995   0.983 0.989
+              Milestone 1 CNN   Pullover      0.878   0.885 0.881
+              Milestone 1 CNN      Dress      0.924   0.919 0.922
+              Milestone 1 CNN       Coat      0.876   0.896 0.886
+              Milestone 1 CNN     Sandal      0.985   0.983 0.984
+              Milestone 1 CNN      Shirt      0.791   0.747 0.768
+              Milestone 1 CNN    Sneaker      0.959   0.973 0.966
+              Milestone 1 CNN        Bag      0.986   0.983 0.985
+              Milestone 1 CNN Ankle boot      0.977   0.967 0.972
+Milestone 1 CNN, new training    T-shirt      0.885   0.895 0.890
+Milestone 1 CNN, new training    Trouser      0.995   0.987 0.991
+Milestone 1 CNN, new training   Pullover      0.913   0.912 0.912
+Milestone 1 CNN, new training      Dress      0.936   0.938 0.937
+Milestone 1 CNN, new training       Coat      0.904   0.918 0.911
+Milestone 1 CNN, new training     Sandal      0.988   0.989 0.989
+Milestone 1 CNN, new training      Shirt      0.828   0.809 0.818
+Milestone 1 CNN, new training    Sneaker      0.968   0.984 0.976
+Milestone 1 CNN, new training        Bag      0.990   0.993 0.991
+Milestone 1 CNN, new training Ankle boot      0.986   0.970 0.978
+               Chosen network    T-shirt      0.885   0.892 0.888
+               Chosen network    Trouser      0.996   0.988 0.992
+               Chosen network   Pullover      0.920   0.910 0.915
+               Chosen network      Dress      0.935   0.940 0.938
+               Chosen network       Coat      0.905   0.922 0.913
+               Chosen network     Sandal      0.991   0.989 0.990
+               Chosen network      Shirt      0.820   0.802 0.811
+               Chosen network    Sneaker      0.967   0.982 0.975
+               Chosen network        Bag      0.987   0.996 0.991
+               Chosen network Ankle boot      0.981   0.967 0.974

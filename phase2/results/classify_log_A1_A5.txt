@@ -1,0 +1,63 @@
+A1: network
+MLP_SiLU_lr0.001_drop0.3_shiftFalse_s0                  best val acc 0.8942 (epoch 17)
+MLP_SiLU_lr0.001_drop0.3_shiftFalse_s1                  best val acc 0.8965 (epoch 19)
+MLP_SiLU_lr0.001_drop0.3_shiftFalse_s2                  best val acc 0.8979 (epoch 13)
+   -> network=MLP: mean 0.8962
+CNN_SiLU_lr0.001_drop0.3_shiftFalse_s0                  best val acc 0.9267 (epoch 9)
+CNN_SiLU_lr0.001_drop0.3_shiftFalse_s1                  best val acc 0.9274 (epoch 9)
+CNN_SiLU_lr0.001_drop0.3_shiftFalse_s2                  best val acc 0.9243 (epoch 18)
+   -> network=CNN: mean 0.9261
+CNN_BatchNorm_SiLU_lr0.001_drop0.3_shiftFalse_s0        best val acc 0.9295 (epoch 17)
+CNN_BatchNorm_SiLU_lr0.001_drop0.3_shiftFalse_s1        best val acc 0.9291 (epoch 13)
+CNN_BatchNorm_SiLU_lr0.001_drop0.3_shiftFalse_s2        best val acc 0.9282 (epoch 8)
+   -> network=CNN_BatchNorm: mean 0.9289
+DeepCNN_SiLU_lr0.001_drop0.3_shiftFalse_s0              best val acc 0.9245 (epoch 19)
+DeepCNN_SiLU_lr0.001_drop0.3_shiftFalse_s1              best val acc 0.9276 (epoch 14)
+DeepCNN_SiLU_lr0.001_drop0.3_shiftFalse_s2              best val acc 0.9253 (epoch 12)
+   -> network=DeepCNN: mean 0.9258
+GapCNN_SiLU_lr0.001_drop0.3_shiftFalse_s0               best val acc 0.9278 (epoch 12)
+GapCNN_SiLU_lr0.001_drop0.3_shiftFalse_s1               best val acc 0.9254 (epoch 11)
+GapCNN_SiLU_lr0.001_drop0.3_shiftFalse_s2               best val acc 0.9251 (epoch 15)
+   -> network=GapCNN: mean 0.9261
+CHOSEN: GapCNN
+A2: activation
+   -> act=SiLU: mean 0.9261
+GapCNN_GELU_lr0.001_drop0.3_shiftFalse_s0               best val acc 0.9272 (epoch 10)
+GapCNN_GELU_lr0.001_drop0.3_shiftFalse_s1               best val acc 0.9249 (epoch 10)
+GapCNN_GELU_lr0.001_drop0.3_shiftFalse_s2               best val acc 0.9263 (epoch 6)
+   -> act=GELU: mean 0.9261
+CHOSEN: SiLU
+A3: learning rate
+GapCNN_SiLU_lr0.0003_drop0.3_shiftFalse_s0              best val acc 0.9231 (epoch 20)
+GapCNN_SiLU_lr0.0003_drop0.3_shiftFalse_s1              best val acc 0.9216 (epoch 14)
+GapCNN_SiLU_lr0.0003_drop0.3_shiftFalse_s2              best val acc 0.9192 (epoch 17)
+   -> lr=0.0003: mean 0.9213
+   -> lr=0.001: mean 0.9261
+GapCNN_SiLU_lr0.003_drop0.3_shiftFalse_s0               best val acc 0.9320 (epoch 10)
+GapCNN_SiLU_lr0.003_drop0.3_shiftFalse_s1               best val acc 0.9323 (epoch 14)
+GapCNN_SiLU_lr0.003_drop0.3_shiftFalse_s2               best val acc 0.9293 (epoch 16)
+   -> lr=0.003: mean 0.9312
+GapCNN_SiLU_lr0.01_drop0.3_shiftFalse_s0                best val acc 0.9296 (epoch 14)
+GapCNN_SiLU_lr0.01_drop0.3_shiftFalse_s1                best val acc 0.9322 (epoch 20)
+GapCNN_SiLU_lr0.01_drop0.3_shiftFalse_s2                best val acc 0.9299 (epoch 12)
+   -> lr=0.01: mean 0.9306
+CHOSEN: 0.003
+A4: dropout
+GapCNN_SiLU_lr0.003_drop0.0_shiftFalse_s0               best val acc 0.9280 (epoch 4)
+GapCNN_SiLU_lr0.003_drop0.0_shiftFalse_s1               best val acc 0.9308 (epoch 9)
+GapCNN_SiLU_lr0.003_drop0.0_shiftFalse_s2               best val acc 0.9293 (epoch 8)
+   -> dropout=0.0: mean 0.9294
+   -> dropout=0.3: mean 0.9312
+GapCNN_SiLU_lr0.003_drop0.5_shiftFalse_s0               best val acc 0.9301 (epoch 11)
+GapCNN_SiLU_lr0.003_drop0.5_shiftFalse_s1               best val acc 0.9305 (epoch 18)
+GapCNN_SiLU_lr0.003_drop0.5_shiftFalse_s2               best val acc 0.9291 (epoch 18)
+   -> dropout=0.5: mean 0.9299
+CHOSEN: 0.3
+A5: image shifts
+   -> shift=False: mean 0.9312
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_s0                best val acc 0.9359 (epoch 17)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_s1                best val acc 0.9352 (epoch 17)
+GapCNN_SiLU_lr0.003_drop0.3_shiftTrue_s2                best val acc 0.9368 (epoch 18)
+   -> shift=True: mean 0.9360
+CHOSEN: True
+final settings: {'network': 'GapCNN', 'act': 'SiLU', 'lr': 0.003, 'dropout': 0.3, 'shift': True}

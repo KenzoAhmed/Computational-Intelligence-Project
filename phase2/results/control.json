@@ -1,0 +1,9 @@
+{
+  "network": "CNN",
+  "act": "SiLU",
+  "lr": 0.001,
+  "dropout": 0.3,
+  "shift": true,
+  "schedule": "40_decay",
+  "optimizer": "Adam"
+}

@@ -1,0 +1,9 @@
+{
+  "network": "GapCNN",
+  "act": "SiLU",
+  "lr": 0.01,
+  "dropout": 0.3,
+  "shift": true,
+  "schedule": "40_decay",
+  "optimizer": "Adam"
+}
